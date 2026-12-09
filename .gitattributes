@@ -1,0 +1,10 @@
+# Normalize line endings: LF in the repo, native on checkout
+* text=auto
+
+# Binary files
+*.ico binary
+*.icns binary
+*.png binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
