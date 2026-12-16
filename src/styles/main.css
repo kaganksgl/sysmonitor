@@ -1,0 +1,118 @@
+/* Temel değişkenler ve widget iskeleti. Renk temaları themes.css'te. */
+
+:root {
+  --tint-alpha: 0.82;
+
+  --text: rgb(var(--ink));
+  --text-muted: rgb(var(--ink) / 0.6);
+  --line: rgb(var(--ink) / 0.1);
+  --track: rgb(var(--ink) / 0.1);
+  --accent-color: rgb(var(--accent));
+  --warn: rgb(214 92 92);
+  --card-bg: rgb(255 255 255 / 0.34);
+  --card-bg-hover: rgb(255 255 255 / 0.5);
+  --panel-bg: rgb(var(--tint) / 0.97);
+
+  --radius: 8px;
+  --radius-sm: 6px;
+
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Pencere saydam: masaüstünü yalnızca .widget'ın yarı saydam zemini örter */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  user-select: none;
+  cursor: default;
+}
+
+#app {
+  height: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--radius);
+  background: rgb(var(--tint) / var(--tint-alpha));
+  overflow: hidden;
+  transition: background-color 0.2s ease;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 6px;
+}
+
+.pages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pages > * {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 10px 8px;
+}
+
+.bottombar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 6px 12px;
+}
+
+/* İnce kaydırma çubuğu */
+.pages > *::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pages > *::-webkit-scrollbar-thumb {
+  background: rgb(var(--ink) / 0.18);
+  border-radius: 3px;
+}
+
+.pages > *::-webkit-scrollbar-track {
+  background: transparent;
+}

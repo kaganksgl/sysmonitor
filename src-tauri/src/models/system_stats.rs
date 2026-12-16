@@ -1,12 +1,19 @@
+use serde::Serialize;
+
+use crate::monitoring::{
+    cpu::{CpuInfo, CpuStats},
+    disk::DiskStats,
+    memory::MemoryStats,
+    network::InterfaceStats,
+};
+
+/// Frontend'e her saniye gönderilen tam sistem ölçümü.
+#[derive(Debug, Clone, Serialize)]
 pub struct SystemStats {
-    pub cpu_usage: f32,
-
-    pub ram_used: u64,
-    pub ram_total: u64,
-
-    pub disk_read_speed: u64,
-    pub disk_write_speed: u64,
-
-    pub download_speed: u64,
-    pub upload_speed: u64,
+    /// İşlemcinin değişmeyen bilgileri (marka, mimari, çekirdek sayısı)
+    pub cpu_info: CpuInfo,
+    pub cpu: CpuStats,
+    pub memory: MemoryStats,
+    pub disks: Vec<DiskStats>,
+    pub networks: Vec<InterfaceStats>,
 }

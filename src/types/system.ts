@@ -1,0 +1,74 @@
+// Rust tarafındaki `SystemStats` yapısının karşılıkları (src-tauri/src/models, src-tauri/src/monitoring).
+// Miktarlar bayt, hızlar bayt/saniye, yüzdeler 0–100 aralığındadır.
+
+export interface CpuInfo {
+  brand: string;
+  vendor_id: string;
+  architecture: string;
+  core_count: number;
+}
+
+export interface CoreStats {
+  /** 1'den başlayan çekirdek numarası */
+  index: number;
+  usage: number;
+  /** MHz */
+  frequency: number;
+}
+
+export interface CpuStats {
+  global_usage: number;
+  /** MHz */
+  average_frequency: number;
+  cores: CoreStats[];
+}
+
+export interface MemoryStats {
+  total_ram: number;
+  used_ram: number;
+  available_ram: number;
+  ram_usage: number;
+  total_swap: number;
+  used_swap: number;
+  free_swap: number;
+  swap_usage: number;
+}
+
+export interface DiskStats {
+  name: string;
+  mount_point: string;
+  file_system: string;
+  total_space: number;
+  used_space: number;
+  available_space: number;
+  usage: number;
+  read_speed: number;
+  write_speed: number;
+}
+
+export type InterfaceType =
+  | "Wireless"
+  | "Wired"
+  | "Virtual"
+  | "Loopback"
+  | "Bluetooth"
+  | "Unknown";
+
+export interface InterfaceStats {
+  name: string;
+  interface_type: InterfaceType;
+  download_speed: number;
+  upload_speed: number;
+  total_received: number;
+  total_transmitted: number;
+}
+
+export interface SystemStats {
+  cpu_info: CpuInfo;
+  cpu: CpuStats;
+  memory: MemoryStats;
+  disks: DiskStats[];
+  networks: InterfaceStats[];
+}
+
+export type BlurLevel = "off" | "light" | "strong";

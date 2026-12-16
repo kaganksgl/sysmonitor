@@ -1,0 +1,67 @@
+import type { CoreStats, SystemStats } from "../types/system";
+import { h, setText, syncList } from "../utils/dom";
+import { formatFrequency, formatPercent } from "../utils/format";
+import { KeyValue, ProgressBar, sectionTitle } from "./parts";
+
+class CoreRow {
+  readonly el: HTMLDivElement;
+  private bar = new ProgressBar("bar-thin");
+  private usage = h("span", { class: "core-usage" });
+  private freq = h("span", { class: "core-freq" });
+
+  constructor(core: CoreStats) {
+    this.el = h("div", { class: "core-row" }, [
+      h("span", { class: "core-index", text: String(core.index).padStart(2, "0") }),
+      this.bar.el,
+      this.usage,
+      this.freq,
+    ]);
+  }
+
+  update(core: CoreStats): void {
+    this.bar.set(core.usage);
+    setText(this.usage, formatPercent(core.usage, 1));
+    setText(this.freq, `${core.frequency} MHz`);
+  }
+}
+
+/** CPU detay sayfası */
+export class CpuMonitor {
+  readonly el: HTMLElement;
+  private brand = new KeyValue("Marka");
+  private vendor = new KeyValue("Üretici");
+  private arch = new KeyValue("Mimari");
+  private coreCount = new KeyValue("Çekirdek");
+  private usageValue = h("span", { class: "big-value", text: "–" });
+  private usageBar = new ProgressBar();
+  private avgFreq = new KeyValue("Ortalama frekans");
+  private coreList = h("div", { class: "core-list" });
+  private coreRows = new Map<string, CoreRow>();
+
+  constructor() {
+    this.el = h("section", { class: "page-body" }, [
+      h("div", { class: "panel" }, [
+        h("div", { class: "big-line" }, [h("span", { class: "big-label", text: "Genel kullanım" }), this.usageValue]),
+        this.usageBar.el,
+        this.avgFreq.el,
+      ]),
+      h("div", { class: "panel" }, [this.brand.el, this.vendor.el, this.arch.el, this.coreCount.el]),
+      sectionTitle("Çekirdekler"),
+      this.coreList,
+    ]);
+  }
+
+  update(stats: SystemStats): void {
+    const { cpu, cpu_info: info } = stats;
+    this.brand.set(info.brand.trim());
+    this.vendor.set(info.vendor_id);
+    this.arch.set(info.architecture);
+    this.coreCount.set(`${info.core_count} mantıksal`);
+
+    setText(this.usageValue, formatPercent(cpu.global_usage, 1));
+    this.usageBar.set(cpu.global_usage);
+    this.avgFreq.set(formatFrequency(cpu.average_frequency));
+
+    syncList(this.coreList, this.coreRows, cpu.cores, (c) => String(c.index), (c) => new CoreRow(c));
+  }
+}

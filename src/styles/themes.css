@@ -1,0 +1,71 @@
+/*
+ * Renk temaları. Her tema RGB bileşenleri olarak üç renk tanımlar:
+ *   --tint   : widget arka planı (saydamlık --tint-alpha ile ayarlanır)
+ *   --ink    : yazı rengi
+ *   --accent : çubuklar ve seçili öğeler
+ * Diğer tonlar (soluk yazı, çizgiler, kart zemini) main.css'te bunlardan türetilir.
+ */
+
+:root,
+[data-theme="snow"] {
+  --tint: 236 237 240;
+  --ink: 30 33 38;
+  --accent: 96 112 134;
+}
+
+[data-theme="rose"] {
+  --tint: 246 226 230;
+  --ink: 66 36 46;
+  --accent: 206 116 142;
+}
+
+[data-theme="lavender"] {
+  --tint: 230 226 246;
+  --ink: 44 36 70;
+  --accent: 132 112 210;
+}
+
+[data-theme="sky"] {
+  --tint: 222 236 248;
+  --ink: 26 46 68;
+  --accent: 78 138 206;
+}
+
+[data-theme="mint"] {
+  --tint: 220 242 234;
+  --ink: 22 60 48;
+  --accent: 60 160 124;
+}
+
+[data-theme="sage"] {
+  --tint: 228 236 222;
+  --ink: 40 54 36;
+  --accent: 112 142 94;
+}
+
+[data-theme="lemon"] {
+  --tint: 248 242 210;
+  --ink: 62 54 18;
+  --accent: 184 152 40;
+}
+
+[data-theme="peach"] {
+  --tint: 250 232 218;
+  --ink: 70 42 24;
+  --accent: 222 132 82;
+}
+
+[data-theme="sand"] {
+  --tint: 238 230 220;
+  --ink: 56 46 36;
+  --accent: 156 126 96;
+}
+
+[data-theme="night"] {
+  --tint: 34 38 46;
+  --ink: 232 235 242;
+  --accent: 140 170 230;
+  --card-bg: rgb(255 255 255 / 0.06);
+  --card-bg-hover: rgb(255 255 255 / 0.11);
+  --panel-bg: rgb(30 34 42 / 0.97);
+}

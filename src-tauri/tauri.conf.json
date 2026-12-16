@@ -13,9 +13,20 @@
     "withGlobalTauri": true,
     "windows": [
       {
+        "label": "main",
         "title": "sysmonitor",
-        "width": 800,
-        "height": 600
+        "width": 340,
+        "height": 400,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": true,
+        "alwaysOnBottom": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false
       }
     ],
     "security": {
