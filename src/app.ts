@@ -6,7 +6,7 @@ import { SettingsPanel } from "./components/SettingsPanel";
 import { StatCard } from "./components/StatCard";
 import { applyAppearance, loadSettings, saveSettings, type Settings } from "./services/settings";
 import { getLatestStats, onStats, setBlur } from "./services/system";
-import { closeWindow, restorePosition, showWindow, trackPosition } from "./services/window";
+import { closeWindow, restorePosition, setWindowHeight, showWindow, trackPosition } from "./services/window";
 import type { SystemStats } from "./types/system";
 import { h, setText } from "./utils/dom";
 import { formatBytes, formatFrequency, formatPercent, formatSpeed } from "./utils/format";
@@ -25,6 +25,9 @@ const NAV: { id: PageId; label: string }[] = [
   { id: "disk", label: "Disk" },
   { id: "network", label: "Ağ" },
 ];
+
+/** Uzun detay sayfaları (ör. 16 çekirdekli CPU listesi) bu yükseklikten sonra kaydırılır */
+const MAX_PAGE_HEIGHT = 300;
 
 const GEAR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>`;
 
@@ -51,11 +54,15 @@ export class App {
 
   private footerInfo = h("span", { class: "footer-info", attrs: { "data-tauri-drag-region": "" } });
   private settingsPanel: SettingsPanel;
+  private topbar!: HTMLElement;
+  private bottombar!: HTMLElement;
+  private windowHeight = 0;
+  private fitQueued = false;
 
   constructor(private root: HTMLElement) {
     this.settingsPanel = new SettingsPanel(this.settings, {
       onChange: (s) => this.updateSettings(s),
-      onClose: () => this.settingsPanel.close(),
+      onClose: () => this.toggleSettings(false),
       onQuit: () => void closeWindow(),
     });
   }
@@ -65,7 +72,8 @@ export class App {
     this.render();
     this.navigate("overview");
 
-    // Pencere görünmeden önce efekt ve konum ayarlanır, böylece açılışta zıplama olmaz
+    // Pencere görünmeden önce boyut, efekt ve konum ayarlanır, böylece açılışta zıplama olmaz
+    await this.fitWindow().catch(() => undefined);
     await Promise.allSettled([setBlur(this.settings.blur), restorePosition()]);
     await showWindow();
     void trackPosition();
@@ -98,22 +106,23 @@ export class App {
       attrs: { type: "button", title: "Ayarlar", "aria-label": "Ayarlar" },
     });
     settingsButton.innerHTML = GEAR_ICON;
-    settingsButton.addEventListener("click", () =>
-      this.settingsPanel.isOpen ? this.settingsPanel.close() : this.settingsPanel.open(),
-    );
+    settingsButton.addEventListener("click", () => this.toggleSettings(!this.settingsPanel.isOpen));
 
     const widget = h("div", { class: "widget" }, [
-      h("header", { class: "topbar", attrs: { "data-tauri-drag-region": "" } }, [
+      (this.topbar = h("header", { class: "topbar", attrs: { "data-tauri-drag-region": "" } }, [
         nav,
         h("span", { class: "grip", attrs: { "data-tauri-drag-region": "", title: "Sürükle" } }),
-      ]),
+      ])),
       h("main", { class: "pages" }, [...this.pages.values()]),
-      h("footer", { class: "bottombar", attrs: { "data-tauri-drag-region": "" } }, [this.footerInfo, settingsButton]),
+      (this.bottombar = h("footer", { class: "bottombar", attrs: { "data-tauri-drag-region": "" } }, [
+        this.footerInfo,
+        settingsButton,
+      ])),
       this.settingsPanel.el,
     ]);
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") this.settingsPanel.isOpen ? this.settingsPanel.close() : this.navigate("overview");
+      if (e.key === "Escape") this.settingsPanel.isOpen ? this.toggleSettings(false) : this.navigate("overview");
     });
 
     this.root.replaceChildren(widget);
@@ -129,12 +138,46 @@ export class App {
     const page = this.pages.get(id);
     if (page) page.scrollTop = 0;
     if (this.stats) this.updatePage(this.stats);
+    this.scheduleFit();
+  }
+
+  private toggleSettings(open: boolean): void {
+    if (open) this.settingsPanel.open();
+    else this.settingsPanel.close();
+    this.scheduleFit();
+  }
+
+  /** Bir sonraki karede pencere yüksekliğini içeriğe uydurur (aynı karede birden çok istek birleşir). */
+  private scheduleFit(): void {
+    if (this.fitQueued) return;
+    this.fitQueued = true;
+    requestAnimationFrame(() => {
+      this.fitQueued = false;
+      void this.fitWindow();
+    });
+  }
+
+  /**
+   * Pencereyi görünen sayfanın içeriği kadar uzatır ya da kısaltır; böylece
+   * widget'ta boş alan kalmaz. Ayarlar açıkken panelin tamamı sığacak kadar uzar.
+   */
+  private async fitWindow(): Promise<void> {
+    const page = this.pages.get(this.current);
+    if (!page) return;
+    const content =
+      this.topbar.offsetHeight + Math.min(page.scrollHeight, MAX_PAGE_HEIGHT) + this.bottombar.offsetHeight;
+    const height = this.settingsPanel.isOpen ? Math.max(content, this.settingsPanel.el.offsetHeight) : content;
+    if (Math.abs(height - this.windowHeight) < 1) return;
+    this.windowHeight = height;
+    await setWindowHeight(height);
   }
 
   private update(stats: SystemStats): void {
     this.stats = stats;
     this.updatePage(stats);
     setText(this.footerInfo, shortCpuName(stats.cpu_info.brand));
+    // Detay sayfalarında liste uzunluğu değişebilir (ör. disk takıldığında)
+    this.scheduleFit();
   }
 
   /** Sadece görünen sayfa güncellenir; diğerleri açıldıklarında son veriyle dolar. */

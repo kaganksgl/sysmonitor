@@ -1,7 +1,10 @@
 import { h, setText } from "../utils/dom";
 import { ProgressBar } from "./parts";
 
-/** Ana sayfadaki özet kartı. Tıklanınca ilgili detay sayfasına gider. */
+/**
+ * Ana sayfadaki özet kartı: üstte etiket ve değer yan yana, altında çubuk ve
+ * ek bilgi. Tıklanınca ilgili detay sayfasına gider.
+ */
 export class StatCard {
   readonly el: HTMLButtonElement;
   private value: HTMLSpanElement;
@@ -14,10 +17,10 @@ export class StatCard {
     this.bar = options.bar === false ? null : new ProgressBar("card-bar");
 
     this.el = h("button", { class: "card", attrs: { type: "button", title: `${label} ayrıntıları` } }, [
-      h("span", { class: "card-label", text: label }),
-      this.value,
+      h("span", { class: "card-head" }, [h("span", { class: "card-label", text: label }), this.value]),
+      // Çubuğu olmayan kartta aynı boşluk bırakılır, alt satırlar hizalı kalsın
+      this.bar ? this.bar.el : h("span", { class: "bar card-bar is-placeholder" }),
       this.sub,
-      ...(this.bar ? [this.bar.el] : []),
     ]);
     this.el.addEventListener("click", onClick);
   }

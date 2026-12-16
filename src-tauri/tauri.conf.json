@@ -15,8 +15,8 @@
       {
         "label": "main",
         "title": "sysmonitor",
-        "width": 340,
-        "height": 400,
+        "width": 260,
+        "height": 220,
         "resizable": false,
         "maximizable": false,
         "minimizable": false,

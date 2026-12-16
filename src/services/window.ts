@@ -1,6 +1,7 @@
 import {
   availableMonitors,
   getCurrentWindow,
+  LogicalSize,
   PhysicalPosition,
   primaryMonitor,
 } from "@tauri-apps/api/window";
@@ -57,6 +58,14 @@ export async function trackPosition(): Promise<void> {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ x: payload.x, y: payload.y }));
     }, 300);
   });
+}
+
+/** Genişliği koruyarak pencere yüksekliğini (mantıksal piksel) ayarlar. */
+export async function setWindowHeight(height: number): Promise<void> {
+  const win = getCurrentWindow();
+  const scale = await win.scaleFactor();
+  const { width } = (await win.innerSize()).toLogical(scale);
+  await win.setSize(new LogicalSize(width, Math.ceil(height)));
 }
 
 export function showWindow(): Promise<void> {

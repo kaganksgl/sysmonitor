@@ -10,11 +10,11 @@
 
 .nav-btn {
   border: 0;
-  padding: 4px 10px;
+  padding: 3px 7px;
   border-radius: 999px;
   background: transparent;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -45,19 +45,17 @@
 .overview {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-auto-rows: 1fr;
-  gap: 8px;
+  gap: 5px;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
-  padding: 12px;
+  padding: 7px 9px 6px;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: var(--card-bg);
   text-align: left;
   cursor: pointer;
@@ -68,8 +66,17 @@
   background: var(--card-bg-hover);
 }
 
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
 .card-label {
-  font-size: 11px;
+  flex: none;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -77,19 +84,20 @@
 }
 
 .card-value {
-  margin-top: 2px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  font-size: 26px;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 /* Ağ kartında hız metni daha uzun olduğu için biraz küçük */
 .card:last-child .card-value {
-  font-size: 19px;
-  margin-top: 6px;
+  font-size: 13px;
 }
 
 .card-sub {
@@ -97,21 +105,27 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11.5px;
+  font-size: 10px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.card-bar {
-  margin-top: auto;
+/* .card ile birlikte yazıldı ki aşağıdaki genel .bar kuralı bunu ezmesin */
+.card .card-bar {
+  margin: 0;
+  height: 4px;
+}
+
+.card .card-bar.is-placeholder {
+  background: transparent;
 }
 
 /* ---------- Çubuk ---------- */
 
 .bar {
   width: 100%;
-  height: 6px;
-  margin: 6px 0 4px;
+  height: 4px;
+  margin: 4px 0 3px;
   border-radius: 3px;
   background: var(--track);
   overflow: hidden;
@@ -139,12 +153,12 @@
 .page-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
 .panel {
-  padding: 10px 12px;
-  border-radius: var(--radius);
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
   background: var(--card-bg);
 }
 
@@ -164,7 +178,7 @@
 }
 
 .big-value {
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -173,8 +187,8 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 3px 0;
-  font-size: 12px;
+  padding: 2px 0;
+  font-size: 11px;
 }
 
 .kv + .kv {
@@ -196,8 +210,8 @@
 }
 
 .section-title {
-  margin: 4px 2px 0;
-  font-size: 11px;
+  margin: 2px 2px 0;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -208,18 +222,18 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: 6px 12px;
-  border-radius: var(--radius);
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
   background: var(--card-bg);
 }
 
 .core-row {
   display: grid;
-  grid-template-columns: 20px 1fr 48px 64px;
+  grid-template-columns: 16px 1fr 42px 58px;
   align-items: center;
-  gap: 8px;
-  padding: 2px 0;
-  font-size: 11.5px;
+  gap: 6px;
+  padding: 1px 0;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -249,8 +263,8 @@
 .speed-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 8px 0 4px;
+  gap: 6px;
+  margin: 4px 0 2px;
 }
 
 .speed {
@@ -264,7 +278,7 @@
 }
 
 .speed-value {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -285,8 +299,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -302,8 +316,8 @@
 }
 
 .icon-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -318,8 +332,8 @@
   inset: auto 0 0 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 14px 14px 12px;
+  gap: 8px;
+  padding: 8px 9px 6px;
   border-radius: var(--radius) var(--radius) 0 0;
   background: var(--panel-bg);
   box-shadow: 0 -8px 24px rgb(0 0 0 / 0.12);
@@ -415,8 +429,8 @@
 
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
 }
 
 .swatch {
