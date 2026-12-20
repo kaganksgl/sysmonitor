@@ -17,7 +17,19 @@ const EDGE_MARGIN = 24;
 export async function restorePosition(): Promise<void> {
   const win = getCurrentWindow();
   const saved = readSaved();
+  await placeWindow(win, saved);
+}
 
+/** Kayıtlı konumu siler ve widget'ı ana ekranın sağ üstüne geri koyar. */
+export async function resetPosition(): Promise<void> {
+  localStorage.removeItem(STORAGE_KEY);
+  await placeWindow(getCurrentWindow(), null);
+}
+
+async function placeWindow(
+  win: ReturnType<typeof getCurrentWindow>,
+  saved: { x: number; y: number } | null,
+): Promise<void> {
   if (saved) {
     const monitors = await availableMonitors();
     const visible = monitors.some((m) => {
@@ -70,10 +82,6 @@ export async function setWindowHeight(height: number): Promise<void> {
 
 export function showWindow(): Promise<void> {
   return getCurrentWindow().show();
-}
-
-export function closeWindow(): Promise<void> {
-  return getCurrentWindow().close();
 }
 
 function readSaved(): { x: number; y: number } | null {

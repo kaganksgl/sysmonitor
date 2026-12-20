@@ -19,3 +19,28 @@ export function onStats(callback: (stats: SystemStats) => void): Promise<Unliste
 export function setBlur(level: BlurLevel): Promise<void> {
   return invoke("set_blur", { level });
 }
+
+/** Widget Windows açılışında başlıyor mu? */
+export function getAutostart(): Promise<boolean> {
+  return invoke<boolean>("get_autostart");
+}
+
+/** Windows ile başlatmayı açar/kapatır; gerçekte uygulanan durumu döndürür. */
+export function setAutostart(enabled: boolean): Promise<boolean> {
+  return invoke<boolean>("set_autostart", { enabled });
+}
+
+/** Uygulamadan tamamen çıkar (tepsi simgesi dahil). */
+export function quitApp(): Promise<void> {
+  return invoke("quit_app");
+}
+
+/** Otomatik başlatma tepsi menüsünden değiştirildiğinde çağrılır. */
+export function onAutostartChanged(callback: (enabled: boolean) => void): Promise<UnlistenFn> {
+  return listen<boolean>("autostart-changed", (event) => callback(event.payload));
+}
+
+/** Tepsi menüsünden "Konumu sıfırla" seçildiğinde çağrılır. */
+export function onResetPosition(callback: () => void): Promise<UnlistenFn> {
+  return listen("reset-position", () => callback());
+}

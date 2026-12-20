@@ -5,8 +5,17 @@ import { NetworkMonitor, primaryInterface } from "./components/NetworkMonitor";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { StatCard } from "./components/StatCard";
 import { applyAppearance, loadSettings, saveSettings, type Settings } from "./services/settings";
-import { getLatestStats, onStats, setBlur } from "./services/system";
-import { closeWindow, restorePosition, setWindowHeight, showWindow, trackPosition } from "./services/window";
+import {
+  getAutostart,
+  getLatestStats,
+  onAutostartChanged,
+  onResetPosition,
+  onStats,
+  quitApp,
+  setAutostart,
+  setBlur,
+} from "./services/system";
+import { resetPosition, restorePosition, setWindowHeight, showWindow, trackPosition } from "./services/window";
 import type { SystemStats } from "./types/system";
 import { h, setText } from "./utils/dom";
 import { formatBytes, formatFrequency, formatPercent, formatSpeed } from "./utils/format";
@@ -63,7 +72,13 @@ export class App {
     this.settingsPanel = new SettingsPanel(this.settings, {
       onChange: (s) => this.updateSettings(s),
       onClose: () => this.toggleSettings(false),
-      onQuit: () => void closeWindow(),
+      onQuit: () => void quitApp(),
+      onAutostartChange: (enabled) => {
+        // Kayıt defterine yazılamazsa anahtar gerçek duruma geri döner
+        setAutostart(enabled)
+          .catch(() => getAutostart())
+          .then((actual) => this.settingsPanel.setAutostart(actual));
+      },
     });
   }
 
@@ -77,6 +92,11 @@ export class App {
     await Promise.allSettled([setBlur(this.settings.blur), restorePosition()]);
     await showWindow();
     void trackPosition();
+
+    // Tepsi menüsünden gelen istekler
+    void onResetPosition(() => void resetPosition());
+    void onAutostartChanged((enabled) => this.settingsPanel.setAutostart(enabled));
+    void getAutostart().then((enabled) => this.settingsPanel.setAutostart(enabled));
 
     await onStats((stats) => this.update(stats));
     const latest = await getLatestStats();

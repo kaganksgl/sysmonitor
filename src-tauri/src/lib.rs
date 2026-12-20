@@ -6,16 +6,31 @@ pub mod utils;
 
 use tauri::Manager;
 
-use services::monitoring_service::{self, LatestStats};
+use services::{
+    monitoring_service::{self, LatestStats},
+    tray_service,
+};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // İkinci kez açılmaya çalışılırsa yeni kopya başlamaz, mevcut widget gösterilir.
+        // Diğer eklentilerden önce kaydedilmesi gerekir.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            tray_service::show_window(app);
+        }))
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
         .plugin(tauri_plugin_opener::init())
         .manage(LatestStats::default())
         .invoke_handler(tauri::generate_handler![
             commands::system::get_system_stats,
             commands::system::set_blur,
+            commands::app::get_autostart,
+            commands::app::set_autostart,
+            commands::app::quit_app,
         ])
         .setup(|app| {
             #[cfg(windows)]
@@ -25,6 +40,7 @@ pub fn run() {
                 }
             }
 
+            tray_service::create(app.handle())?;
             monitoring_service::start(app.handle().clone());
             Ok(())
         })

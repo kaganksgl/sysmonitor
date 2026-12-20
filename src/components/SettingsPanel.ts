@@ -13,6 +13,7 @@ interface Callbacks {
   onChange(settings: Settings): void;
   onClose(): void;
   onQuit(): void;
+  onAutostartChange(enabled: boolean): void;
 }
 
 /** Sağ alttaki dişli butonuyla açılan ayarlar paneli */
@@ -23,6 +24,7 @@ export class SettingsPanel {
   private slider: HTMLInputElement;
   private blurButtons = new Map<BlurLevel, HTMLButtonElement>();
   private swatches = new Map<string, HTMLButtonElement>();
+  private autostart: HTMLInputElement;
 
   constructor(initial: Settings, private callbacks: Callbacks) {
     this.settings = { ...initial };
@@ -53,6 +55,9 @@ export class SettingsPanel {
       themeGrid.append(swatch);
     }
 
+    this.autostart = h("input", { class: "switch", attrs: { type: "checkbox", role: "switch" } });
+    this.autostart.addEventListener("change", () => callbacks.onAutostartChange(this.autostart.checked));
+
     const closeButton = h("button", { class: "text-btn", text: "Bitti", attrs: { type: "button" } });
     closeButton.addEventListener("click", () => callbacks.onClose());
     const quitButton = h("button", { class: "text-btn is-danger", text: "Widget'ı kapat", attrs: { type: "button" } });
@@ -66,6 +71,10 @@ export class SettingsPanel {
       ]),
       h("div", { class: "setting" }, [h("span", { class: "setting-label", text: "Blur" }), blurGroup]),
       h("div", { class: "setting" }, [h("span", { class: "setting-label", text: "Renk teması" }), themeGrid]),
+      h("label", { class: "setting setting-line setting-toggle" }, [
+        h("span", { class: "setting-label", text: "Windows ile başlat" }),
+        this.autostart,
+      ]),
       h("div", { class: "settings-foot" }, [quitButton]),
     ]);
 
@@ -78,6 +87,11 @@ export class SettingsPanel {
 
   close(): void {
     this.el.classList.remove("is-open");
+  }
+
+  /** Otomatik başlatmanın gerçek durumunu gösterir (Rust'tan ya da tepsi menüsünden gelir). */
+  setAutostart(enabled: boolean): void {
+    this.autostart.checked = enabled;
   }
 
   get isOpen(): boolean {
