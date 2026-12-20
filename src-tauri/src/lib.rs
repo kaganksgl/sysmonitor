@@ -7,7 +7,7 @@ pub mod utils;
 use tauri::Manager;
 
 use services::{
-    monitoring_service::{self, LatestStats},
+    monitoring_service::{self, LatestStats, RefreshInterval},
     tray_service,
 };
 
@@ -25,9 +25,11 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_opener::init())
         .manage(LatestStats::default())
+        .manage(RefreshInterval::default())
         .invoke_handler(tauri::generate_handler![
             commands::system::get_system_stats,
             commands::system::set_blur,
+            commands::system::set_refresh_interval,
             commands::app::get_autostart,
             commands::app::set_autostart,
             commands::app::quit_app,

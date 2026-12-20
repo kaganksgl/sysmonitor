@@ -1,5 +1,5 @@
 import { THEMES } from "../services/themes";
-import { TRANSPARENCY_MAX, type Settings } from "../services/settings";
+import { REFRESH_INTERVALS, TRANSPARENCY_MAX, type Settings } from "../services/settings";
 import type { BlurLevel } from "../types/system";
 import { h, setText } from "../utils/dom";
 
@@ -25,6 +25,8 @@ export class SettingsPanel {
   private blurButtons = new Map<BlurLevel, HTMLButtonElement>();
   private swatches = new Map<string, HTMLButtonElement>();
   private autostart: HTMLInputElement;
+  private intervalButtons = new Map<number, HTMLButtonElement>();
+  private lock: HTMLInputElement;
 
   constructor(initial: Settings, private callbacks: Callbacks) {
     this.settings = { ...initial };
@@ -55,6 +57,17 @@ export class SettingsPanel {
       themeGrid.append(swatch);
     }
 
+    const intervalGroup = h("div", { class: "segmented", attrs: { role: "radiogroup", "aria-label": "Yenileme sıklığı" } });
+    for (const ms of REFRESH_INTERVALS) {
+      const button = h("button", { class: "segment", text: `${ms / 1000} sn`, attrs: { type: "button", role: "radio" } });
+      button.addEventListener("click", () => this.change({ refreshInterval: ms }));
+      this.intervalButtons.set(ms, button);
+      intervalGroup.append(button);
+    }
+
+    this.lock = h("input", { class: "switch", attrs: { type: "checkbox", role: "switch" } });
+    this.lock.addEventListener("change", () => this.change({ positionLocked: this.lock.checked }));
+
     this.autostart = h("input", { class: "switch", attrs: { type: "checkbox", role: "switch" } });
     this.autostart.addEventListener("change", () => callbacks.onAutostartChange(this.autostart.checked));
 
@@ -64,13 +77,18 @@ export class SettingsPanel {
     quitButton.addEventListener("click", () => callbacks.onQuit());
 
     this.el = h("div", { class: "settings", attrs: { role: "dialog", "aria-label": "Ayarlar" } }, [
-      h("div", { class: "settings-head" }, [h("h2", { class: "settings-title", text: "Görünüm" }), closeButton]),
+      h("div", { class: "settings-head" }, [h("h2", { class: "settings-title", text: "Ayarlar" }), closeButton]),
       h("div", { class: "setting" }, [
         h("div", { class: "setting-line" }, [h("span", { class: "setting-label", text: "Saydamlık" }), this.transparencyValue]),
         this.slider,
       ]),
       h("div", { class: "setting" }, [h("span", { class: "setting-label", text: "Blur" }), blurGroup]),
       h("div", { class: "setting" }, [h("span", { class: "setting-label", text: "Renk teması" }), themeGrid]),
+      h("div", { class: "setting" }, [h("span", { class: "setting-label", text: "Yenileme sıklığı" }), intervalGroup]),
+      h("label", { class: "setting setting-line setting-toggle" }, [
+        h("span", { class: "setting-label", text: "Konumu kilitle" }),
+        this.lock,
+      ]),
       h("label", { class: "setting setting-line setting-toggle" }, [
         h("span", { class: "setting-label", text: "Windows ile başlat" }),
         this.autostart,
@@ -105,7 +123,7 @@ export class SettingsPanel {
   }
 
   private render(): void {
-    const { transparency, blur, theme } = this.settings;
+    const { transparency, blur, theme, refreshInterval, positionLocked } = this.settings;
     this.slider.value = String(transparency);
     setText(this.transparencyValue, `%${transparency}`);
     for (const [value, button] of this.blurButtons) {
@@ -113,5 +131,10 @@ export class SettingsPanel {
       button.setAttribute("aria-checked", String(value === blur));
     }
     for (const [id, swatch] of this.swatches) swatch.classList.toggle("is-active", id === theme);
+    for (const [ms, button] of this.intervalButtons) {
+      button.classList.toggle("is-active", ms === refreshInterval);
+      button.setAttribute("aria-checked", String(ms === refreshInterval));
+    }
+    this.lock.checked = positionLocked;
   }
 }

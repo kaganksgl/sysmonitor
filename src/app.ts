@@ -14,6 +14,7 @@ import {
   quitApp,
   setAutostart,
   setBlur,
+  setRefreshInterval,
 } from "./services/system";
 import { resetPosition, restorePosition, setWindowHeight, showWindow, trackPosition } from "./services/window";
 import type { SystemStats } from "./types/system";
@@ -38,6 +39,9 @@ const NAV: { id: PageId; label: string }[] = [
 /** Uzun detay sayfaları (ör. 16 çekirdekli CPU listesi) bu yükseklikten sonra kaydırılır */
 const MAX_PAGE_HEIGHT = 300;
 
+/** components.css'teki .settings geçiş süresiyle aynı olmalı */
+const SETTINGS_ANIMATION_MS = 230;
+
 const GEAR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>`;
 
 export class App {
@@ -61,7 +65,7 @@ export class App {
     network: new StatCard("Ağ", () => this.navigate("network"), { bar: false }),
   };
 
-  private footerInfo = h("span", { class: "footer-info", attrs: { "data-tauri-drag-region": "" } });
+  private footerInfo = h("span", { class: "footer-info drag-area" });
   private settingsPanel: SettingsPanel;
   private topbar!: HTMLElement;
   private bottombar!: HTMLElement;
@@ -85,7 +89,9 @@ export class App {
   async start(): Promise<void> {
     applyAppearance(this.settings);
     this.render();
+    this.applyLock(this.settings.positionLocked);
     this.navigate("overview");
+    void setRefreshInterval(this.settings.refreshInterval);
 
     // Pencere görünmeden önce boyut, efekt ve konum ayarlanır, böylece açılışta zıplama olmaz
     await this.fitWindow().catch(() => undefined);
@@ -128,13 +134,15 @@ export class App {
     settingsButton.innerHTML = GEAR_ICON;
     settingsButton.addEventListener("click", () => this.toggleSettings(!this.settingsPanel.isOpen));
 
+    // Sürüklenebilir alanlar "drag-area" sınıfıyla işaretlenir; kilit açıkken
+    // applyLock() bunlara Tauri'nin data-tauri-drag-region özniteliğini ekler.
     const widget = h("div", { class: "widget" }, [
-      (this.topbar = h("header", { class: "topbar", attrs: { "data-tauri-drag-region": "" } }, [
+      (this.topbar = h("header", { class: "topbar drag-area" }, [
         nav,
-        h("span", { class: "grip", attrs: { "data-tauri-drag-region": "", title: "Sürükle" } }),
+        h("span", { class: "grip drag-area", attrs: { title: "Sürükle" } }),
       ])),
       h("main", { class: "pages" }, [...this.pages.values()]),
-      (this.bottombar = h("footer", { class: "bottombar", attrs: { "data-tauri-drag-region": "" } }, [
+      (this.bottombar = h("footer", { class: "bottombar drag-area" }, [
         this.footerInfo,
         settingsButton,
       ])),
@@ -146,6 +154,15 @@ export class App {
     });
 
     this.root.replaceChildren(widget);
+  }
+
+  /** Konum kilitliyken sürükleme alanları devre dışı kalır ve tutamaç gizlenir. */
+  private applyLock(locked: boolean): void {
+    for (const el of this.root.querySelectorAll(".drag-area")) {
+      if (locked) el.removeAttribute("data-tauri-drag-region");
+      else el.setAttribute("data-tauri-drag-region", "");
+    }
+    this.root.querySelector(".widget")?.classList.toggle("is-locked", locked);
   }
 
   private navigate(id: PageId): void {
@@ -162,9 +179,14 @@ export class App {
   }
 
   private toggleSettings(open: boolean): void {
-    if (open) this.settingsPanel.open();
-    else this.settingsPanel.close();
-    this.scheduleFit();
+    if (open) {
+      this.settingsPanel.open();
+      this.scheduleFit();
+    } else {
+      this.settingsPanel.close();
+      // Panel aşağı kayarken pencere küçülürse panel kesik görünür; animasyon bitince küçült
+      window.setTimeout(() => this.scheduleFit(), SETTINGS_ANIMATION_MS);
+    }
   }
 
   /** Bir sonraki karede pencere yüksekliğini içeriğe uydurur (aynı karede birden çok istek birleşir). */
@@ -235,11 +257,13 @@ export class App {
   }
 
   private updateSettings(settings: Settings): void {
-    const blurChanged = settings.blur !== this.settings.blur;
+    const previous = this.settings;
     this.settings = settings;
     applyAppearance(settings);
     saveSettings(settings);
-    if (blurChanged) void setBlur(settings.blur);
+    if (settings.blur !== previous.blur) void setBlur(settings.blur);
+    if (settings.refreshInterval !== previous.refreshInterval) void setRefreshInterval(settings.refreshInterval);
+    if (settings.positionLocked !== previous.positionLocked) this.applyLock(settings.positionLocked);
   }
 }
 

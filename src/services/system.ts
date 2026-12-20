@@ -16,6 +16,11 @@ export function onStats(callback: (stats: SystemStats) => void): Promise<Unliste
   return listen<SystemStats>(STATS_EVENT, (event) => callback(event.payload));
 }
 
+/** Ölçümler arası süreyi (milisaniye) değiştirir; Rust 500–10000 aralığına sıkıştırır. */
+export function setRefreshInterval(ms: number): Promise<number> {
+  return invoke<number>("set_refresh_interval", { ms });
+}
+
 export function setBlur(level: BlurLevel): Promise<void> {
   return invoke("set_blur", { level });
 }

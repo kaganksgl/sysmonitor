@@ -40,6 +40,11 @@
   cursor: grab;
 }
 
+/* Konum kilitliyken tutamaç gizlenir (sürükleme kapalı) */
+.is-locked .grip {
+  visibility: hidden;
+}
+
 /* ---------- Ana sayfa kartları ---------- */
 
 .overview {
