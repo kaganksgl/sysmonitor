@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The network card no longer cuts off speeds with three digits, such as 409.6 KB/s
+
 ## 1.3.1
 
 - When looking for a new version fails, for example because the computer is offline at startup, the widget tries again after an hour instead of the next day
