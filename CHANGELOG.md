@@ -4,6 +4,7 @@
 
 - Always on top: keep the widget above your other windows
 - Keyboard shortcut of your choice that brings the widget to the front from anywhere and puts it away again
+- My colours: pick a background and two accents for a theme of your own, with a warning when a combination is hard to read
 
 ## 1.3.2
 

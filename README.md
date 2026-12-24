@@ -13,7 +13,7 @@ A small desktop widget for Windows that shows what your computer is doing: CPU, 
 
 - Sits on the desktop, below your windows, and stays visible when you press Win+D
 - A page for each part, with graphs of the last 60 measurements and the programs using the most CPU and memory
-- 16 colour themes, adjustable transparency and blur
+- 16 colour themes or your own colours, adjustable transparency and blur
 - Always on top if you like, or brought to the front with a shortcut of your choice
 - Four sizes, and a mini mode that shows everything in a single line
 - English and Turkish

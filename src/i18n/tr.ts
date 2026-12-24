@@ -78,6 +78,11 @@ export const tr: Texts = {
   blurLevels: { off: "Kapalı", light: "Hafif", strong: "Yoğun" },
   size: "Boyut",
   theme: "Renk teması",
+  customColors: { background: "Zemin", accent: "Vurgu 1", accent2: "Vurgu 2" },
+  colorProblems: {
+    text: "Yazılar bu zeminde zor okunuyor. Daha koyu ya da açık bir zemin dene.",
+    accent: "Vurgu renklerinden biri zemine çok yakın. Çubuklar ve grafikler zor seçiliyor.",
+  },
   cards: "Kartlar",
   cardNames: { cpu: "CPU", memory: "RAM", disk: "Disk", network: "Ağ", gpu: "GPU", battery: "Pil" },
   themes: {
@@ -97,6 +102,7 @@ export const tr: Texts = {
     ember: "Kor",
     gold: "Altın",
     carbon: "Karbon",
+    custom: "Kendi renklerim",
   },
   refreshRate: "Yenileme sıklığı",
   seconds: (value) => `${value} sn`,

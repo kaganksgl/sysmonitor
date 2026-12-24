@@ -2,7 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 
 import type { Locale } from "../i18n";
 import type { BlurLevel } from "../types/system";
-import type { ThemeId } from "./themes";
+import { deriveTheme, toHex, type CustomColors } from "./colors";
+import { CUSTOM_THEME, type ThemeId } from "./themes";
 
 export type LanguageSetting = "auto" | Locale;
 
@@ -13,6 +14,8 @@ export type CardId = (typeof CARD_IDS)[number];
 /** Rust'taki `Settings` yapısının karşılığı (src-tauri/src/models/settings.rs) */
 export interface Settings {
   theme: ThemeId;
+  /** Kendi temanın renkleri; hiç seçilmediyse `null` */
+  customColors: CustomColors | null;
   /** Arka plan saydamlığı, yüzde (0 = opak) */
   transparency: number;
   blur: BlurLevel;
@@ -74,5 +77,18 @@ export function saveSettings(settings: Settings): Promise<AppliedSettings> {
 export function applyAppearance(settings: Settings): void {
   const root = document.documentElement;
   root.dataset.theme = settings.theme;
+  // Satır içi değişkenler hazır temaların CSS'ini ezer; başka temaya geçince kalmamalı
+  root.removeAttribute("style");
   root.style.setProperty("--tint-alpha", String(1 - settings.transparency / 100));
+  if (settings.theme !== CUSTOM_THEME || !settings.customColors) return;
+  for (const [name, value] of Object.entries(deriveTheme(settings.customColors).variables)) {
+    root.style.setProperty(name, value);
+  }
+}
+
+/** Ekrandaki temanın renkleri; kendi tema bunlarla başlar. */
+export function currentColors(): CustomColors {
+  const style = getComputedStyle(document.documentElement);
+  const read = (name: string) => toHex(style.getPropertyValue(name));
+  return { background: read("--tint"), accent: read("--accent"), accent2: read("--accent-2") };
 }

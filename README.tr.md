@@ -13,7 +13,7 @@ Bilgisayarının durumunu masaüstünde gösteren küçük bir Windows widget'ı
 
 - Masaüstünde, pencerelerinin arkasında durur; Win+D'ye basınca da görünür kalır
 - Her bölüm için ayrı sayfa: son 60 ölçümün grafikleri, en çok CPU ve RAM kullanan programlar
-- 16 renk teması, ayarlanabilir saydamlık ve blur
+- 16 renk teması ya da kendi renklerin, ayarlanabilir saydamlık ve blur
 - İstersen her zaman üstte, istersen seçtiğin bir kısayolla öne gelir
 - Dört boyut ve her şeyi tek satırda gösteren mini mod
 - Türkçe ve İngilizce

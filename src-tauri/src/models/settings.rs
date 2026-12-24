@@ -8,6 +8,8 @@ const THEMES: [&str; 16] = [
     "snow", "rose", "lavender", "sky", "mint", "sage", "lemon", "peach", "sand", "night", "cyber",
     "matrix", "ocean", "ember", "gold", "carbon",
 ];
+/// Renklerini kullanıcının seçtiği tema
+const CUSTOM_THEME: &str = "custom";
 const TRANSPARENCY_MAX: u64 = 85;
 /// Ayarlar panelindeki boyut seçenekleri (yüzde)
 const SIZES: [u64; 4] = [85, 100, 125, 150];
@@ -37,11 +39,21 @@ const ALL_CARDS: [Card; 6] = [
     Card::Battery,
 ];
 
+/// "#rrggbb" biçiminde üç renk; temanın kalanını arayüz türetir (src/services/colors.ts)
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CustomColors {
+    background: String,
+    accent: String,
+    accent2: String,
+}
+
 /// Kullanıcının ayarlar panelinden değiştirebildiği her şey.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
     pub theme: String,
+    /// Kendi temanın renkleri; hiç seçilmediyse yoktur
+    pub custom_colors: Option<CustomColors>,
     /// Arka plan saydamlığı, yüzde (0 = opak)
     pub transparency: u64,
     pub blur: BlurLevel,
@@ -68,6 +80,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             theme: "night".into(),
+            custom_colors: None,
             transparency: 10,
             blur: BlurLevel::Strong,
             refresh_interval: 1_000,
@@ -88,11 +101,15 @@ impl Settings {
     /// tanınmayan bir değer yalnızca o alanı varsayılana döndürür.
     pub fn from_json(value: &Value) -> Self {
         let default = Self::default();
+        let custom_colors = read_colors(&value["customColors"]);
         Self {
             theme: value["theme"]
                 .as_str()
-                .filter(|id| THEMES.contains(id))
+                .filter(|id| {
+                    THEMES.contains(id) || (*id == CUSTOM_THEME && custom_colors.is_some())
+                })
                 .map_or(default.theme, str::to_string),
+            custom_colors,
             transparency: value["transparency"]
                 .as_f64()
                 .map_or(default.transparency, |v| {
@@ -125,6 +142,19 @@ impl Settings {
     }
 }
 
+fn read_colors(value: &Value) -> Option<CustomColors> {
+    let is_color = |text: &str| {
+        text.len() == 7
+            && text.starts_with('#')
+            && text[1..].bytes().all(|digit| digit.is_ascii_hexdigit())
+    };
+    read(value).filter(|colors: &CustomColors| {
+        [&colors.background, &colors.accent, &colors.accent2]
+            .into_iter()
+            .all(|color| is_color(color))
+    })
+}
+
 /// Tanınmayan ve yinelenen kartları atlar, ekrandaki sıraya koyar.
 fn read_cards(value: &Value) -> Option<Vec<Card>> {
     let chosen: Vec<Card> = value.as_array()?.iter().filter_map(read).collect();
@@ -147,7 +177,12 @@ mod tests {
     #[test]
     fn round_trips_through_json() {
         let settings = Settings {
-            theme: "ember".into(),
+            theme: CUSTOM_THEME.into(),
+            custom_colors: Some(CustomColors {
+                background: "#101820".into(),
+                accent: "#FF8800".into(),
+                accent2: "#00ffaa".into(),
+            }),
             transparency: 40,
             blur: BlurLevel::Light,
             refresh_interval: 5_000,
@@ -200,6 +235,20 @@ mod tests {
         );
         assert_eq!(cards(json!([])), Settings::default().cards);
         assert_eq!(cards(json!(["clock"])), Settings::default().cards);
+    }
+
+    #[test]
+    fn the_custom_theme_needs_three_valid_colours() {
+        for colors in [
+            json!(null),
+            json!({ "background": "#101820", "accent": "#ff8800" }),
+            json!({ "background": "red", "accent": "#ff8800", "accent2": "#00ffaa" }),
+            json!({ "background": "#1018é0", "accent": "#ff8800", "accent2": "#00ffaa" }),
+        ] {
+            let settings =
+                Settings::from_json(&json!({ "theme": CUSTOM_THEME, "customColors": colors }));
+            assert_eq!(settings, Settings::default());
+        }
     }
 
     #[test]

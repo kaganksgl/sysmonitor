@@ -1,6 +1,7 @@
 import { t } from "../i18n";
 import {
   CARD_IDS,
+  currentColors,
   REFRESH_INTERVALS,
   SIZES,
   TRANSPARENCY_MAX,
@@ -9,10 +10,11 @@ import {
   type Settings,
 } from "../services/settings";
 import { getVersion, openLink, type Link } from "../services/system";
-import { THEME_IDS, THEMES, type ThemeId } from "../services/themes";
+import { CUSTOM_THEME, THEME_IDS, THEMES, type ThemeId } from "../services/themes";
 import type { BlurLevel } from "../types/system";
 import { h, setText } from "../utils/dom";
 import { formatPercent } from "../utils/format";
+import { ColorPickers } from "./ColorPickers";
 import { CheckGroup, RadioGroup, Toggle } from "./controls";
 import { ShortcutInput } from "./ShortcutInput";
 import { UpdateButton } from "./UpdateButton";
@@ -51,12 +53,23 @@ export class SettingsPanel {
     BLUR_LEVELS.map((value) => ({ value, label: t.blurLevels[value] })),
     (blur) => this.change({ blur }),
   );
+  private customSwatch = h("span", { class: "custom-swatch" });
+  private colors = new ColorPickers((customColors) => this.change({ customColors }));
   private theme = new RadioGroup<ThemeId>(
     t.theme,
     THEME_IDS.map((value) => ({ value, label: t.themes[value] })),
-    (theme) => this.change({ theme }),
+    (theme) => {
+      // İlk seçilişte ekrandaki temanın renkleriyle başlar
+      const customColors = this.settings.customColors ?? (theme === CUSTOM_THEME ? currentColors() : null);
+      this.change({ theme, customColors });
+    },
     { group: "theme-grid", item: "swatch" },
     (button, { value, label }) => {
+      if (value === CUSTOM_THEME) {
+        button.classList.add("is-custom");
+        button.append(this.customSwatch, label);
+        return;
+      }
       button.title = label;
       button.setAttribute("aria-label", label);
       const [base, accent] = THEMES[value];
@@ -117,7 +130,7 @@ export class SettingsPanel {
         this.slider,
       ]),
       setting(t.blur, this.blur.el),
-      setting(t.theme, this.theme.el),
+      setting(t.theme, this.theme.el, this.colors.el),
       setting(t.size, this.size.el),
       setting(t.cards, this.cards.el),
       setting(t.refreshRate, this.interval.el),
@@ -199,6 +212,12 @@ export class SettingsPanel {
     setText(this.transparencyValue, formatPercent(s.transparency));
     this.blur.set(s.blur);
     this.theme.set(s.theme);
+    this.colors.set(s.theme === CUSTOM_THEME ? s.customColors : null);
+    this.customSwatch.hidden = !s.customColors;
+    if (s.customColors) {
+      this.customSwatch.style.setProperty("--swatch", s.customColors.background);
+      this.customSwatch.style.setProperty("--swatch-accent", s.customColors.accent);
+    }
     this.size.set(s.size);
     this.cards.set(s.cards);
     this.interval.set(s.refreshInterval);
@@ -216,6 +235,6 @@ function linkButton(link: Link): HTMLButtonElement {
   return button;
 }
 
-function setting(label: string, control: HTMLElement): HTMLDivElement {
-  return h("div", { class: "setting" }, [h("span", { class: "setting-label", text: label }), control]);
+function setting(label: string, ...controls: HTMLElement[]): HTMLDivElement {
+  return h("div", { class: "setting" }, [h("span", { class: "setting-label", text: label }), ...controls]);
 }

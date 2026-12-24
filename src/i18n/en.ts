@@ -33,6 +33,7 @@ const themes: Record<ThemeId, string> = {
   ember: "Ember",
   gold: "Gold",
   carbon: "Carbon",
+  custom: "My colours",
 };
 
 const cardNames: Record<CardId, string> = {
@@ -122,6 +123,11 @@ export const en = {
   blurLevels,
   size: "Size",
   theme: "Colour theme",
+  customColors: { background: "Background", accent: "Accent 1", accent2: "Accent 2" },
+  colorProblems: {
+    text: "Text is hard to read on this background. Try a darker or lighter one.",
+    accent: "An accent is too close to the background. Bars and graphs are hard to see.",
+  },
   cards: "Cards",
   cardNames,
   themes,

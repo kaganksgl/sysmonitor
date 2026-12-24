@@ -8,6 +8,8 @@
   --line: rgb(var(--ink) / 0.12);
   --track: rgb(var(--ink) / 0.14);
   --accent-color: rgb(var(--accent));
+  /* Vurgu renginin üstündeki yazı */
+  --on-accent: rgb(var(--tint));
   --accent-fill: linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent-2)));
   --edge: rgb(var(--accent) / 0.38);
   --glow: rgb(var(--accent) / 0.55);

@@ -127,6 +127,7 @@
   const locale = new URLSearchParams(parent.location.search).get("lang") ?? "en";
   let settings = {
     theme: "night",
+    customColors: null,
     transparency: 14,
     blur: "strong",
     refreshInterval: 1000,

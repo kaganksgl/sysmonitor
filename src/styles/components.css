@@ -29,7 +29,7 @@
 
 .nav-btn.is-active {
   background: var(--accent-fill);
-  color: rgb(var(--tint));
+  color: var(--on-accent);
   box-shadow: 0 0 8px var(--glow);
 }
 
@@ -507,7 +507,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--accent-fill);
-  color: rgb(var(--tint));
+  color: var(--on-accent);
   font-weight: 600;
   cursor: pointer;
 }
@@ -661,7 +661,7 @@
 
 .segment.is-active {
   background: var(--accent-fill);
-  color: rgb(var(--tint));
+  color: var(--on-accent);
 }
 
 .chips {
@@ -706,6 +706,88 @@
 
 .swatch:hover {
   transform: scale(1.08);
+}
+
+/* Kendi renkler: ızgaranın altında tam genişlikte */
+.swatch.is-custom {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  aspect-ratio: auto;
+  padding: 4px 0;
+  border-color: transparent;
+  background: var(--track);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.swatch.is-custom:hover {
+  transform: none;
+}
+
+.swatch.is-custom.is-active {
+  border-color: var(--accent-color);
+  background: rgb(var(--accent) / 0.14);
+  box-shadow: none;
+  color: var(--text);
+}
+
+.custom-swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgb(var(--ink) / 0.3);
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--swatch) 50%, var(--swatch-accent) 50%);
+}
+
+.color-pickers {
+  margin-top: 6px;
+}
+
+.color-fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.color-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.color-input {
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgb(var(--ink) / 0.3);
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.color-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+
+.color-warning {
+  margin: 6px 0 0;
+  padding-left: 7px;
+  border-left: 2px solid var(--warn);
+  font-size: 11px;
+  color: var(--text);
 }
 
 .swatch.is-active {

@@ -21,6 +21,9 @@ export const THEMES = {
   carbon: ["#0c0c0d", "#ced6e2"],
 } as const;
 
-export type ThemeId = keyof typeof THEMES;
+/** Renklerini kullanıcının seçtiği tema (services/colors.ts) */
+export const CUSTOM_THEME = "custom";
 
-export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
+export type ThemeId = keyof typeof THEMES | typeof CUSTOM_THEME;
+
+export const THEME_IDS = [...Object.keys(THEMES), CUSTOM_THEME] as ThemeId[];
