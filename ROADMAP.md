@@ -34,6 +34,7 @@ What has to change before sysmonitor can be handed to other people. Each item is
 - [x] **B6. Choose the cards** shown on the overview.
 - [x] **B7. High-usage alerts** as Windows notifications (off by default).
 - [x] **B8. About section** with version, project page and a link to new releases.
+- [x] **B9. New-version notice.** A daily check of the published version number, with an off switch.
 
 ## C. Ship
 
@@ -41,7 +42,7 @@ What has to change before sysmonitor can be handed to other people. Each item is
 - [x] **C2. Installer check:** install, run, start with Windows, upgrade, uninstall without leftovers.
 - [x] **C3. Continuous integration:** type check, tests and lints on every push; a release workflow that builds the
       installer and prepares a draft release from a version tag.
-- [x] **C4. Documentation:** English and Turkish README with screenshots, changelog, version 1.0.0.
+- [x] **C4. Documentation:** English and Turkish README with screenshots, changelog.
 
 ## Not planned
 

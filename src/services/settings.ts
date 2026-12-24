@@ -25,6 +25,8 @@ export interface Settings {
   cards: CardId[];
   /** Yüksek kullanımda Windows bildirimi göster */
   alerts: boolean;
+  /** Günde bir GitHub'da yeni sürüm aranır */
+  checkUpdates: boolean;
 }
 
 /** Rust'ın denetleyip uyguladığı ayarlar ve gerçekte kullanılan dil */

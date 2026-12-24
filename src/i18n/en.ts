@@ -116,8 +116,11 @@ export const en = {
   alerts: "High usage alerts",
   alertsHint: "Notifies you when CPU stays above 85%, RAM above 90% or the system drive above 95%.",
   autostart: "Start with Windows",
+  checkUpdates: "Look for new versions",
+  checkUpdatesHint: "Asks GitHub once a day. Nothing is downloaded or sent.",
+  updateAvailable: (version: string) => `Version ${version} is available`,
   about: "About",
-  links: { project: "Project page", releases: "New versions", logs: "Log files" },
+  links: { project: "Project page", releases: "Releases", logs: "Log files" },
   quit: "Quit widget",
 };
 

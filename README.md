@@ -20,7 +20,7 @@ A small desktop widget for Windows that shows what your computer is doing: CPU, 
 The installer is not signed with a paid certificate, so Windows may show "Windows protected your PC". If you downloaded it from the page above, choose **More info → Run anyway**. You can compare the file with `SHA256SUMS.txt` on the same page:
 
 ```powershell
-Get-FileHash .\sysmonitor_1.0.0_x64-setup.exe
+Get-FileHash .\sysmonitor_*_x64-setup.exe
 ```
 
 Developed and tested on Windows 11 (64-bit). It should also run on Windows 10, where the window corners are square; this has not been tested.
@@ -34,10 +34,11 @@ Developed and tested on Windows 11 (64-bit). It should also run on Windows 10, w
 
 ## Privacy
 
-sysmonitor makes no network connections of its own and sends no data anywhere. Links in the About section open in your browser. The window is drawn by Microsoft Edge WebView2, a part of Windows that Microsoft maintains; if it is missing, the installer downloads it from Microsoft. Settings are kept in `%APPDATA%\com.kagan.sysmonitor` and logs in `%LOCALAPPDATA%\com.kagan.sysmonitor\logs`.
+sysmonitor collects nothing and sends no data about you or your computer. Its only connection is a daily question to GitHub for the number of the latest version; it downloads nothing, and you can turn it off with **Look for new versions** in the settings. Links in the About section open in your browser. The window is drawn by Microsoft Edge WebView2, a part of Windows that Microsoft maintains; if it is missing, the installer downloads it from Microsoft. Settings are kept in `%APPDATA%\com.kagan.sysmonitor` and logs in `%LOCALAPPDATA%\com.kagan.sysmonitor\logs`.
 
 ## Good to know
 
+- **Memory use is roughly 150–200 MB**, almost all of it WebView2, which draws the window.
 - **Blur has three levels**, not a slider, because Windows does not offer a blur strength.
 - **CPU can stay below 100% at full load** on processors with low-power cores, because Windows keeps those cores asleep.
 - **Temperatures are not shown.** Windows only gives them to programs that run as administrator or bring their own driver.
@@ -61,7 +62,7 @@ cd src-tauri && cargo fmt --check && cargo clippy --all-targets && cargo test
 
 `src-tauri/examples` has small terminal programs for each measurement, for example `cargo run --example cpu`. `cargo run --example snapshot` prints everything the widget receives.
 
-**Releasing:** set the version in `src-tauri/Cargo.toml` and `package.json`, add a section to `CHANGELOG.md`, then push a tag such as `v1.0.0`. GitHub Actions builds the installer and prepares a draft release to review and publish.
+**Releasing:** set the version in `src-tauri/Cargo.toml` and `package.json`, add a section to `CHANGELOG.md`, then push a tag such as `v1.1.0`. GitHub Actions builds the installer and prepares a draft release to review and publish.
 
 ## License
 

@@ -454,6 +454,33 @@
     transform 0.3s ease;
 }
 
+/* Yeni sürüm işareti */
+.icon-btn.has-update {
+  position: relative;
+}
+
+.icon-btn.has-update::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-text);
+}
+
+.update-btn {
+  flex: none;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-text);
+  color: rgb(var(--tint));
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .icon-btn:hover {
   background: var(--card-bg);
   color: var(--text);
@@ -714,6 +741,18 @@
 
 /* Windows karşıtlık temalarında zemin renkleri kaldırılır; çubuklar görünür kalsın */
 @media (forced-colors: active) {
+  .widget {
+    background: Canvas;
+  }
+
+  .card-graph {
+    display: none;
+  }
+
+  .icon-btn.has-update::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
   .bar,
   .switch,
   .segment.is-active,
@@ -732,7 +771,26 @@
     stroke: CanvasText;
   }
 
-  .swatch {
+  .swatch,
+  .slider {
     forced-color-adjust: none;
+  }
+
+  .slider {
+    background: CanvasText;
+  }
+
+  .slider::-webkit-slider-thumb {
+    background: Highlight;
+    box-shadow: 0 0 0 3px Canvas;
+  }
+
+  .chip.is-active {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+  }
+
+  .update-btn {
+    border: 1px solid Highlight;
   }
 }

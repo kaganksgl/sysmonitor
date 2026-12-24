@@ -12,9 +12,11 @@ import { applyAppearance, saveSettings, type CardId, type Settings } from "./ser
 import {
   getAutostart,
   getLatestStats,
+  getUpdate,
   onAutostartChanged,
   onMonitorError,
   onStats,
+  onUpdateAvailable,
   quitApp,
   setAutostart,
   watchProcesses,
@@ -115,9 +117,19 @@ export class App {
     this.listen(onAutostartChanged((enabled) => this.settingsPanel.setAutostart(enabled)));
     this.listen(onStats((stats) => this.update(stats)));
     this.listen(onMonitorError(() => setText(this.footerInfo, t.monitorError)));
+    this.listen(onUpdateAvailable((version) => this.showUpdate(version)));
+    void getUpdate().then((version) => version && this.showUpdate(version));
     void getAutostart().then((enabled) => this.settingsPanel.setAutostart(enabled));
     const latest = await getLatestStats();
     if (latest && !this.stats) this.update(latest);
+  }
+
+  private showUpdate(version: string): void {
+    this.settingsPanel.setUpdate(version);
+    this.settingsButton.classList.add("has-update");
+    this.settingsButton.title = `${t.settings} · ${t.updateAvailable(version)}`;
+    this.settingsButton.setAttribute("aria-label", this.settingsButton.title);
+    this.scheduleFit();
   }
 
   /** Dinleyiciyi arayüz yeniden kurulana kadar açık tutar. */

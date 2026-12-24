@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0
+## 1.1.0
 
 First public version.
 
@@ -10,4 +10,5 @@ First public version.
 - 10 colour themes, adjustable transparency and blur
 - Turkish and English
 - Tray icon, start with Windows, position lock, adjustable refresh rate
+- Tells you when a new version is published; can be turned off
 - Optional notifications for sustained high CPU or memory use and an almost full system drive

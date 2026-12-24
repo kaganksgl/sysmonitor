@@ -1,6 +1,6 @@
 [package]
 name = "sysmonitor"
-version = "1.0.0"
+version = "1.1.0"
 license = "MIT"
 description = "Desktop system monitor widget for Windows"
 authors = ["kaganksgl"]
@@ -46,6 +46,7 @@ windows-sys = { version = "0.61", features = [
     "Win32_Graphics_Dwm",
     "Win32_NetworkManagement_IpHelper",
     "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinHttp",
     "Win32_System_LibraryLoader",
     "Win32_System_Performance",
     "Win32_System_Power",

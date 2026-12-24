@@ -51,6 +51,8 @@ pub struct Settings {
     pub cards: Vec<Card>,
     /// Yüksek kullanımda bildirim göster
     pub alerts: bool,
+    /// Günde bir yeni sürüm var mı diye bak
+    pub check_updates: bool,
 }
 
 impl Default for Settings {
@@ -64,6 +66,7 @@ impl Default for Settings {
             language: Language::Auto,
             cards: vec![Card::Cpu, Card::Memory, Card::Disk, Card::Network],
             alerts: false,
+            check_updates: true,
         }
     }
 }
@@ -95,6 +98,9 @@ impl Settings {
             language: read(&value["language"]).unwrap_or(default.language),
             cards: read_cards(&value["cards"]).unwrap_or(default.cards),
             alerts: value["alerts"].as_bool().unwrap_or(default.alerts),
+            check_updates: value["checkUpdates"]
+                .as_bool()
+                .unwrap_or(default.check_updates),
         }
     }
 }
@@ -129,6 +135,7 @@ mod tests {
             language: Language::En,
             cards: vec![Card::Gpu],
             alerts: true,
+            check_updates: false,
         };
         let json = serde_json::to_value(&settings).unwrap();
         assert_eq!(Settings::from_json(&json), settings);

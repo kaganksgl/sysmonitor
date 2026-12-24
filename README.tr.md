@@ -20,7 +20,7 @@ Bilgisayarının durumunu masaüstünde gösteren küçük bir Windows widget'ı
 Kurulum dosyası ücretli bir sertifikayla imzalı olmadığı için Windows "Bilgisayarınızı korudu" uyarısı gösterebilir. Dosyayı yukarıdaki sayfadan indirdiysen **Ek bilgi → Yine de çalıştır**'ı seç. Dosyayı aynı sayfadaki `SHA256SUMS.txt` ile karşılaştırabilirsin:
 
 ```powershell
-Get-FileHash .\sysmonitor_1.0.0_x64-setup.exe
+Get-FileHash .\sysmonitor_*_x64-setup.exe
 ```
 
 Windows 11'de (64 bit) geliştirildi ve denendi. Windows 10'da da çalışması beklenir, orada pencere köşeleri düz görünür; bu denenmedi.
@@ -34,10 +34,11 @@ Windows 11'de (64 bit) geliştirildi ve denendi. Windows 10'da da çalışması 
 
 ## Gizlilik
 
-sysmonitor kendisi hiçbir ağ bağlantısı kurmaz ve hiçbir yere veri göndermez. Hakkında bölümündeki bağlantılar tarayıcında açılır. Pencereyi, Microsoft'un sürdürdüğü bir Windows bileşeni olan Edge WebView2 çizer; bilgisayarda yoksa kurulum onu Microsoft'tan indirir. Ayarlar `%APPDATA%\com.kagan.sysmonitor`, günlükler `%LOCALAPPDATA%\com.kagan.sysmonitor\logs` klasöründedir.
+sysmonitor hiçbir şey toplamaz, senin ya da bilgisayarın hakkında veri göndermez. Kurduğu tek bağlantı, günde bir GitHub'a son sürümün numarasını sormaktır; bir şey indirmez ve ayarlardaki **Yeni sürümleri denetle** ile kapatılabilir. Hakkında bölümündeki bağlantılar tarayıcında açılır. Pencereyi, Microsoft'un sürdürdüğü bir Windows bileşeni olan Edge WebView2 çizer; bilgisayarda yoksa kurulum onu Microsoft'tan indirir. Ayarlar `%APPDATA%\com.kagan.sysmonitor`, günlükler `%LOCALAPPDATA%\com.kagan.sysmonitor\logs` klasöründedir.
 
 ## Bilmekte fayda var
 
+- **Yaklaşık 150–200 MB bellek kullanır.** Neredeyse tamamı pencereyi çizen WebView2'ye aittir.
 - **Blur kaydırıcı değil, üç seviyedir**, çünkü Windows blur şiddetini ayarlamaya izin vermez.
 - **Tam yükte CPU %100'ün altında kalabilir.** Düşük güçlü çekirdekleri olan işlemcilerde Windows bu çekirdekleri uyutur.
 - **Sıcaklık gösterilmez.** Windows bunu yalnızca yönetici olarak çalışan ya da kendi sürücüsü olan programlara verir.

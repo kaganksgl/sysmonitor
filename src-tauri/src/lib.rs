@@ -14,6 +14,7 @@ use services::{
     monitoring_service::{self, LatestStats, RefreshInterval, Wanted},
     settings_service::SettingsStore,
     tray_service,
+    update_service::{self, AvailableUpdate},
     window_service::{self, ContentHeight},
 };
 
@@ -41,6 +42,7 @@ pub fn run() {
         .manage(LatestStats::default())
         .manage(RefreshInterval::default())
         .manage(Wanted::default())
+        .manage(AvailableUpdate::default())
         .manage(ContentHeight::default())
         .invoke_handler(tauri::generate_handler![
             commands::system::get_system_stats,
@@ -53,6 +55,7 @@ pub fn run() {
             commands::app::set_autostart,
             commands::app::quit_app,
             commands::app::get_version,
+            commands::app::get_update,
             commands::app::open_link,
         ])
         .setup(|app| {
@@ -72,6 +75,7 @@ pub fn run() {
 
             tray_service::create(app.handle(), settings.language.locale())?;
             monitoring_service::start(app.handle().clone());
+            update_service::start(app.handle().clone());
             Ok(())
         })
         .run(tauri::generate_context!())

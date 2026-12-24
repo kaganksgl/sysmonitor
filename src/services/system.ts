@@ -50,6 +50,15 @@ export function getVersion(): Promise<string> {
   return invoke<string>("get_version");
 }
 
+/** Bulunmuş yeni sürümün numarası; yoksa `null` */
+export function getUpdate(): Promise<string | null> {
+  return invoke<string | null>("get_update");
+}
+
+export function onUpdateAvailable(callback: (version: string) => void): Promise<UnlistenFn> {
+  return listen<string>("update-available", (event) => callback(event.payload));
+}
+
 /** Adresler Rust tarafındadır (src-tauri/src/commands/app.rs) */
 export type Link = "project" | "releases" | "logs";
 

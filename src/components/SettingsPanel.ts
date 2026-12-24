@@ -77,6 +77,12 @@ export class SettingsPanel {
   private version = h("span", { class: "setting-value" });
   private lock = new Toggle(t.lockPosition, (positionLocked) => this.change({ positionLocked }));
   private alerts = new Toggle(t.alerts, (alerts) => this.change({ alerts }), t.alertsHint);
+  private updates = new Toggle(
+    t.checkUpdates,
+    (checkUpdates) => this.change({ checkUpdates }),
+    t.checkUpdatesHint,
+  );
+  private updateButton = h("button", { class: "update-btn", attrs: { type: "button" } });
   private autostart: Toggle;
 
   constructor(
@@ -90,7 +96,11 @@ export class SettingsPanel {
     const quitButton = h("button", { class: "text-btn is-danger", text: t.quit, attrs: { type: "button" } });
     quitButton.addEventListener("click", () => callbacks.onQuit());
 
+    this.updateButton.hidden = true;
+    this.updateButton.addEventListener("click", () => void openLink("releases").catch(() => undefined));
+
     this.body = h("div", { class: "settings-body" }, [
+      this.updateButton,
       h("div", { class: "setting" }, [
         h("div", { class: "setting-line" }, [
           h("span", { class: "setting-label", text: t.transparency }),
@@ -106,6 +116,7 @@ export class SettingsPanel {
       this.lock.el,
       this.autostart.el,
       this.alerts.el,
+      this.updates.el,
       h("div", { class: "setting" }, [
         h("div", { class: "setting-line" }, [
           h("span", { class: "setting-label", text: t.about }),
@@ -129,6 +140,7 @@ export class SettingsPanel {
   }
 
   open(): void {
+    this.body.scrollTop = 0;
     this.el.classList.add("is-open");
     this.closeButton.focus({ preventScroll: true });
   }
@@ -155,6 +167,12 @@ export class SettingsPanel {
     this.autostart.set(enabled);
   }
 
+  /** Yeni sürüm bulununca panelin en üstünde indirme sayfasına giden düğme çıkar. */
+  setUpdate(version: string): void {
+    setText(this.updateButton, `${t.updateAvailable(version)} ↗`);
+    this.updateButton.hidden = false;
+  }
+
   private change(patch: Partial<Settings>): void {
     this.settings = { ...this.settings, ...patch };
     this.render();
@@ -172,6 +190,7 @@ export class SettingsPanel {
     this.language.set(s.language);
     this.lock.set(s.positionLocked);
     this.alerts.set(s.alerts);
+    this.updates.set(s.checkUpdates);
   }
 }
 

@@ -1,7 +1,7 @@
 use serde::Deserialize;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, State};
 
-use crate::services::tray_service;
+use crate::services::{tray_service, update_service::AvailableUpdate};
 
 /// Widget Windows açılışında başlıyor mu?
 #[tauri::command]
@@ -24,6 +24,12 @@ pub fn quit_app(app: AppHandle) {
 #[tauri::command]
 pub fn get_version(app: AppHandle) -> String {
     app.package_info().version.to_string()
+}
+
+/// Bulunmuş yeni sürüm varsa numarası
+#[tauri::command]
+pub fn get_update(update: State<'_, AvailableUpdate>) -> Option<String> {
+    update.0.lock().ok().and_then(|slot| slot.clone())
 }
 
 /// "Hakkında" bölümünden açılabilen yerler. Arayüz adres gönderemez, yalnızca bunları seçebilir.

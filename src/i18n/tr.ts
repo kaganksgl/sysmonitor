@@ -97,7 +97,10 @@ export const tr: Texts = {
   alerts: "Yüksek kullanım uyarıları",
   alertsHint: "CPU %85'in, RAM %90'ın, sistem sürücüsü %95'in üstünde kalınca bildirim gösterir.",
   autostart: "Windows ile başlat",
+  checkUpdates: "Yeni sürümleri denetle",
+  checkUpdatesHint: "Günde bir GitHub'a sorar. Bir şey indirmez, veri göndermez.",
+  updateAvailable: (version) => `${version} sürümü yayınlandı`,
   about: "Hakkında",
-  links: { project: "Proje sayfası", releases: "Yeni sürümler", logs: "Günlükler" },
+  links: { project: "Proje sayfası", releases: "Sürümler", logs: "Günlükler" },
   quit: "Widget'ı kapat",
 };
