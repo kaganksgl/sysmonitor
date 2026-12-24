@@ -116,6 +116,8 @@ export const en = {
   alerts: "High usage alerts",
   alertsHint: "Notifies you when CPU stays above 85%, RAM above 90% or the system drive above 95%.",
   autostart: "Start with Windows",
+  about: "About",
+  links: { project: "Project page", releases: "New versions", logs: "Log files" },
   quit: "Quit widget",
 };
 

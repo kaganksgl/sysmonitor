@@ -7,6 +7,7 @@ import {
   type LanguageSetting,
   type Settings,
 } from "../services/settings";
+import { getVersion, openLink, type Link } from "../services/system";
 import { THEME_IDS, THEMES, type ThemeId } from "../services/themes";
 import type { BlurLevel } from "../types/system";
 import { h, setText } from "../utils/dom";
@@ -14,6 +15,7 @@ import { formatPercent } from "../utils/format";
 import { CheckGroup, RadioGroup, Toggle } from "./controls";
 
 const BLUR_LEVELS: BlurLevel[] = ["off", "light", "strong"];
+const LINKS: Link[] = ["releases", "project", "logs"];
 const LANGUAGES: LanguageSetting[] = ["auto", "tr", "en"];
 
 interface Callbacks {
@@ -72,6 +74,7 @@ export class SettingsPanel {
     LANGUAGES.map((value) => ({ value, label: t.languages[value] })),
     (language) => this.change({ language }),
   );
+  private version = h("span", { class: "setting-value" });
   private lock = new Toggle(t.lockPosition, (positionLocked) => this.change({ positionLocked }));
   private alerts = new Toggle(t.alerts, (alerts) => this.change({ alerts }), t.alertsHint);
   private autostart: Toggle;
@@ -103,6 +106,13 @@ export class SettingsPanel {
       this.lock.el,
       this.autostart.el,
       this.alerts.el,
+      h("div", { class: "setting" }, [
+        h("div", { class: "setting-line" }, [
+          h("span", { class: "setting-label", text: t.about }),
+          this.version,
+        ]),
+        h("div", { class: "chips" }, LINKS.map(linkButton)),
+      ]),
     ]);
 
     this.el = h("div", { class: "settings", attrs: { role: "dialog", "aria-label": t.settings } }, [
@@ -114,6 +124,7 @@ export class SettingsPanel {
       h("div", { class: "settings-foot" }, [quitButton]),
     ]);
 
+    void getVersion().then((version) => setText(this.version, `sysmonitor ${version}`));
     this.render();
   }
 
@@ -162,6 +173,12 @@ export class SettingsPanel {
     this.lock.set(s.positionLocked);
     this.alerts.set(s.alerts);
   }
+}
+
+function linkButton(link: Link): HTMLButtonElement {
+  const button = h("button", { class: "chip", text: t.links[link], attrs: { type: "button" } });
+  button.addEventListener("click", () => void openLink(link).catch(() => undefined));
+  return button;
 }
 
 function setting(label: string, control: HTMLElement): HTMLDivElement {

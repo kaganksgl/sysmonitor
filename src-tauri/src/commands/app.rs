@@ -1,4 +1,5 @@
-use tauri::AppHandle;
+use serde::Deserialize;
+use tauri::{AppHandle, Manager};
 
 use crate::services::tray_service;
 
@@ -18,4 +19,37 @@ pub fn set_autostart(app: AppHandle, enabled: bool) -> Result<bool, String> {
 #[tauri::command]
 pub fn quit_app(app: AppHandle) {
     app.exit(0);
+}
+
+#[tauri::command]
+pub fn get_version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+/// "Hakkında" bölümünden açılabilen yerler. Arayüz adres gönderemez, yalnızca bunları seçebilir.
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Link {
+    Project,
+    Releases,
+    Logs,
+}
+
+const PROJECT_URL: &str = env!("CARGO_PKG_REPOSITORY");
+
+#[tauri::command]
+pub fn open_link(app: AppHandle, link: Link) -> Result<(), String> {
+    let no_app = None::<&str>;
+    match link {
+        Link::Project => tauri_plugin_opener::open_url(PROJECT_URL, no_app),
+        Link::Releases => tauri_plugin_opener::open_url(format!("{PROJECT_URL}/releases"), no_app),
+        Link::Logs => {
+            let folder = app.path().app_log_dir().map_err(|err| err.to_string())?;
+            tauri_plugin_opener::open_path(folder, no_app)
+        }
+    }
+    .map_err(|err| {
+        log::error!("bağlantı açılamadı: {err}");
+        err.to_string()
+    })
 }

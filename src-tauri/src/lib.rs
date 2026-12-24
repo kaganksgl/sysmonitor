@@ -52,6 +52,8 @@ pub fn run() {
             commands::app::get_autostart,
             commands::app::set_autostart,
             commands::app::quit_app,
+            commands::app::get_version,
+            commands::app::open_link,
         ])
         .setup(|app| {
             log_panics();

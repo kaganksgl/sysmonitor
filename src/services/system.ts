@@ -45,3 +45,14 @@ export function quitApp(): Promise<void> {
 export function onAutostartChanged(callback: (enabled: boolean) => void): Promise<UnlistenFn> {
   return listen<boolean>("autostart-changed", (event) => callback(event.payload));
 }
+
+export function getVersion(): Promise<string> {
+  return invoke<string>("get_version");
+}
+
+/** Adresler Rust tarafındadır (src-tauri/src/commands/app.rs) */
+export type Link = "project" | "releases" | "logs";
+
+export function openLink(link: Link): Promise<void> {
+  return invoke("open_link", { link });
+}

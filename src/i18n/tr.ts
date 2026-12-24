@@ -97,5 +97,7 @@ export const tr: Texts = {
   alerts: "Yüksek kullanım uyarıları",
   alertsHint: "CPU %85'in, RAM %90'ın, sistem sürücüsü %95'in üstünde kalınca bildirim gösterir.",
   autostart: "Windows ile başlat",
+  about: "Hakkında",
+  links: { project: "Proje sayfası", releases: "Yeni sürümler", logs: "Günlükler" },
   quit: "Widget'ı kapat",
 };
