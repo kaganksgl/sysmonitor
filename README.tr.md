@@ -34,7 +34,7 @@ Windows 11'de (64 bit) geliştirildi ve denendi. Windows 10'da da çalışması 
 
 ## Gizlilik
 
-sysmonitor kendisi hiçbir ağ bağlantısı kurmaz ve hiçbir yere veri göndermez. Hakkında bölümündeki bağlantılar tarayıcında açılır. Ayarlar `%APPDATA%\com.kagan.sysmonitor`, günlükler `%LOCALAPPDATA%\com.kagan.sysmonitor\logs` klasöründedir.
+sysmonitor kendisi hiçbir ağ bağlantısı kurmaz ve hiçbir yere veri göndermez. Hakkında bölümündeki bağlantılar tarayıcında açılır. Pencereyi, Microsoft'un sürdürdüğü bir Windows bileşeni olan Edge WebView2 çizer; bilgisayarda yoksa kurulum onu Microsoft'tan indirir. Ayarlar `%APPDATA%\com.kagan.sysmonitor`, günlükler `%LOCALAPPDATA%\com.kagan.sysmonitor\logs` klasöründedir.
 
 ## Bilmekte fayda var
 

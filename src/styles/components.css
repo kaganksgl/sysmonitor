@@ -31,7 +31,7 @@
   color: rgb(var(--tint));
 }
 
-/* Altıdan çok sekme varsa sığması için sıkıştırılır; boş alanlardan yine sürüklenebilir */
+/* Beşten çok sekme varsa sığması için sıkıştırılır; boş alanlardan yine sürüklenebilir */
 .nav.is-dense .nav-btn {
   padding: 3px 5px;
 }

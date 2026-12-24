@@ -153,7 +153,7 @@ export class App {
     });
     for (const id of this.settings.cards) this.pages.set(id, DETAIL_PAGES[id]());
 
-    nav.classList.toggle("is-dense", this.pages.size > 6);
+    nav.classList.toggle("is-dense", this.pages.size > 5);
     for (const id of this.pages.keys()) {
       const button = h("button", { class: "nav-btn", text: t.nav[id], attrs: { type: "button" } });
       button.addEventListener("click", () => this.navigate(id));

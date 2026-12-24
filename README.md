@@ -34,7 +34,7 @@ Developed and tested on Windows 11 (64-bit). It should also run on Windows 10, w
 
 ## Privacy
 
-sysmonitor makes no network connections of its own and sends no data anywhere. Links in the About section open in your browser. Settings are kept in `%APPDATA%\com.kagan.sysmonitor` and logs in `%LOCALAPPDATA%\com.kagan.sysmonitor\logs`.
+sysmonitor makes no network connections of its own and sends no data anywhere. Links in the About section open in your browser. The window is drawn by Microsoft Edge WebView2, a part of Windows that Microsoft maintains; if it is missing, the installer downloads it from Microsoft. Settings are kept in `%APPDATA%\com.kagan.sysmonitor` and logs in `%LOCALAPPDATA%\com.kagan.sysmonitor\logs`.
 
 ## Good to know
 
