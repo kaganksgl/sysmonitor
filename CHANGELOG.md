@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 - Mini mode: a single line with the values of your cards, switched with the button next to the gear
 - Four sizes, from 85% to 150%
