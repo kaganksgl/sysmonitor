@@ -16,6 +16,7 @@ import {
   onStats,
   quitApp,
   setAutostart,
+  watchProcesses,
 } from "./services/system";
 import { fitWindowHeight, showWidget } from "./services/window";
 import type { SystemStats } from "./types/system";
@@ -207,6 +208,7 @@ export class App {
     }
     const page = this.pages.get(id);
     if (page) page.scrollTop = 0;
+    void watchProcesses(id === "cpu" || id === "memory");
     if (this.stats) this.updatePage(this.stats);
     this.scheduleFit();
   }
@@ -280,7 +282,7 @@ export class App {
       memory.ram_usage,
     );
 
-    const disk = disks.find((d) => d.mount_point.startsWith("C:")) ?? disks[0];
+    const disk = disks.find((d) => d.is_system) ?? disks[0];
     if (disk) {
       this.cards.disk.update(
         formatPercent(disk.usage),

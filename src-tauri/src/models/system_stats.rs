@@ -5,6 +5,7 @@ use crate::monitoring::{
     disk::DiskStats,
     memory::MemoryStats,
     network::InterfaceStats,
+    process::TopProcesses,
 };
 
 /// Frontend'e her saniye gönderilen tam sistem ölçümü.
@@ -16,4 +17,6 @@ pub struct SystemStats {
     pub memory: MemoryStats,
     pub disks: Vec<DiskStats>,
     pub networks: Vec<InterfaceStats>,
+    /// Yalnızca arayüz istediğinde (CPU ve RAM sayfaları açıkken) doludur
+    pub processes: Option<TopProcesses>,
 }

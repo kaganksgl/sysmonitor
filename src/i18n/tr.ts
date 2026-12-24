@@ -17,6 +17,8 @@ export const tr: Texts = {
   coreCount: "Çekirdek",
   logicalCores: (count) => `${count} mantıksal`,
   cores: "Çekirdekler",
+  topCpu: "En çok CPU kullananlar",
+  topMemory: "En çok RAM kullananlar",
 
   swap: "Swap",
   total: "Toplam",

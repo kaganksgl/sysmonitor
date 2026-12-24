@@ -11,6 +11,11 @@ export function getLatestStats(): Promise<SystemStats | null> {
   return invoke<SystemStats | null>("get_system_stats");
 }
 
+/** Süreç listesini açar/kapatır; kapalıyken Rust süreçleri hiç okumaz. */
+export function watchProcesses(enabled: boolean): Promise<void> {
+  return invoke("watch_processes", { enabled });
+}
+
 /** Her yeni ölçümde `callback` çağrılır. */
 export function onStats(callback: (stats: SystemStats) => void): Promise<UnlistenFn> {
   return listen<SystemStats>(STATS_EVENT, (event) => callback(event.payload));

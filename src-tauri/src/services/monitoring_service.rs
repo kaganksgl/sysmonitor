@@ -1,7 +1,7 @@
 use std::{
     sync::{
         Mutex,
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     thread,
     time::{Duration, Instant},
@@ -16,6 +16,7 @@ use crate::{
         disk::DiskMonitor,
         memory::MemoryMonitor,
         network::NetworkMonitor,
+        process::ProcessMonitor,
     },
     services::window_service,
 };
@@ -52,6 +53,20 @@ impl RefreshInterval {
     }
 }
 
+/// Arayüz süreç listesini gösteriyor mu? Göstermiyorsa süreçler okunmaz.
+#[derive(Default)]
+pub struct ProcessesWanted(AtomicBool);
+
+impl ProcessesWanted {
+    pub fn set(&self, wanted: bool) {
+        self.0.store(wanted, Ordering::Relaxed);
+    }
+}
+
+fn wants_processes(app: &AppHandle) -> bool {
+    app.state::<ProcessesWanted>().0.load(Ordering::Relaxed)
+}
+
 /// Son ölçüm. Frontend açılır açılmaz bir sonraki saniyeyi beklemeden
 /// veri alabilsin diye saklanır.
 #[derive(Default)]
@@ -64,13 +79,16 @@ pub struct MonitoringService {
     memory: MemoryMonitor,
     disk: DiskMonitor,
     network: NetworkMonitor,
+    process: ProcessMonitor,
 }
 
 impl MonitoringService {
     pub fn new() -> Result<Self, sysinfo::Error> {
         let cpu = CpuMonitor::new()?;
+        let cpu_info = cpu.info();
         Ok(Self {
-            cpu_info: cpu.info(),
+            process: ProcessMonitor::new(cpu_info.core_count),
+            cpu_info,
             cpu,
             memory: MemoryMonitor::new()?,
             disk: DiskMonitor::new()?,
@@ -78,8 +96,15 @@ impl MonitoringService {
         })
     }
 
-    pub fn snapshot(&mut self) -> SystemStats {
+    pub fn snapshot(&mut self, with_processes: bool) -> SystemStats {
+        let processes = if with_processes {
+            self.process.refresh()
+        } else {
+            self.process.reset();
+            None
+        };
         SystemStats {
+            processes,
             cpu_info: self.cpu_info.clone(),
             cpu: self.cpu.refresh(),
             memory: self.memory.refresh(),
@@ -98,12 +123,12 @@ pub fn start(app: AppHandle) {
             if !window_service::is_visible() {
                 wait_until_visible();
                 // Gizli geçen süre hız hesabına karışmasın diye yeni bir başlangıç ölçümü alınır
-                service.snapshot();
+                service.snapshot(wants_processes(&app));
                 thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
             }
 
             let started = Instant::now();
-            let stats = service.snapshot();
+            let stats = service.snapshot(wants_processes(&app));
             if let Ok(mut slot) = app.state::<LatestStats>().0.lock() {
                 *slot = Some(stats.clone());
             }

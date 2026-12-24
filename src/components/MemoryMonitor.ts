@@ -4,6 +4,7 @@ import type { History } from "../services/history";
 import { h, setText } from "../utils/dom";
 import { formatBytes, formatPercent } from "../utils/format";
 import { Graph } from "./Graph";
+import { ProcessList } from "./ProcessList";
 import { KeyValue, ProgressBar } from "./parts";
 
 /** Kullanım yüzdesi + çubuk + üç satırlık ayrıntı paneli (RAM ve swap için ortak) */
@@ -41,12 +42,15 @@ export class MemoryMonitor {
   private ram = new UsagePanel(t.nav.memory, [t.total, t.used, t.available]);
   private swap = new UsagePanel(t.swap, [t.total, t.used, t.freeSpace]);
 
+  private processes = new ProcessList(t.topMemory);
+
   constructor() {
     this.ram.addGraph(this.graph);
-    this.el = h("section", { class: "page-body" }, [this.ram.el, this.swap.el]);
+    this.el = h("section", { class: "page-body" }, [this.ram.el, this.processes.el, this.swap.el]);
   }
 
-  update({ memory: m }: SystemStats, history: History): void {
+  update({ memory: m, processes }: SystemStats, history: History): void {
+    this.processes.update(processes?.by_memory, (p) => formatBytes(p.memory));
     this.graph.update(history.get("ram"));
     this.ram.update(m.ram_usage, [m.total_ram, m.used_ram, m.available_ram]);
     this.swap.update(m.swap_usage, [m.total_swap, m.used_swap, m.free_swap]);

@@ -45,6 +45,8 @@ export const en = {
   coreCount: "Cores",
   logicalCores: (count: number) => `${count} logical`,
   cores: "Cores",
+  topCpu: "Most CPU",
+  topMemory: "Most memory",
 
   swap: "Swap",
   total: "Total",

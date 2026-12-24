@@ -37,6 +37,8 @@ export interface MemoryStats {
 export interface DiskStats {
   name: string;
   mount_point: string;
+  /** Windows'un kurulu olduğu sürücü */
+  is_system: boolean;
   file_system: string;
   total_space: number;
   used_space: number;
@@ -65,12 +67,28 @@ export interface InterfaceStats {
   total_transmitted: number;
 }
 
+/** Aynı ada sahip süreçlerin toplamı */
+export interface ProcessStats {
+  name: string;
+  count: number;
+  /** Bütün işlemciye göre yüzde */
+  cpu: number;
+  memory: number;
+}
+
+export interface TopProcesses {
+  by_cpu: ProcessStats[];
+  by_memory: ProcessStats[];
+}
+
 export interface SystemStats {
   cpu_info: CpuInfo;
   cpu: CpuStats;
   memory: MemoryStats;
   disks: DiskStats[];
   networks: InterfaceStats[];
+  /** Yalnızca `watchProcesses(true)` iken gelir */
+  processes: TopProcesses | null;
 }
 
 export type BlurLevel = "off" | "light" | "strong";

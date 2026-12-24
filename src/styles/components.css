@@ -157,6 +157,31 @@
   background: var(--warn);
 }
 
+/* ---------- Süreç listesi ---------- */
+
+.process-list .section-title {
+  margin-bottom: 5px;
+}
+
+.process-list .kv {
+  gap: 6px;
+}
+
+.process-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.process-count {
+  flex: 1;
+  color: var(--text-muted);
+}
+
+.process-list .kv-value {
+  flex: none;
+}
+
 /* ---------- Geçmiş grafiği ---------- */
 
 .graph {

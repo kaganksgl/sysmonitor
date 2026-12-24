@@ -4,6 +4,7 @@ import type { History } from "../services/history";
 import { h, setText, syncList } from "../utils/dom";
 import { formatFrequency, formatPercent } from "../utils/format";
 import { Graph } from "./Graph";
+import { ProcessList } from "./ProcessList";
 import { KeyValue, ProgressBar, sectionTitle } from "./parts";
 
 class CoreRow {
@@ -38,6 +39,7 @@ export class CpuMonitor {
   private usageValue = h("span", { class: "big-value", text: "–" });
   private graph = new Graph({ max: 100, format: (v) => formatPercent(v, 1) });
   private avgFreq = new KeyValue(t.averageFrequency);
+  private processes = new ProcessList(t.topCpu);
   private coreList = h("div", { class: "core-list" });
   private coreRows = new Map<string, CoreRow>();
 
@@ -48,6 +50,7 @@ export class CpuMonitor {
         this.graph.el,
         this.avgFreq.el,
       ]),
+      this.processes.el,
       h("div", { class: "panel" }, [this.brand.el, this.vendor.el, this.arch.el, this.coreCount.el]),
       sectionTitle(t.cores),
       this.coreList,
@@ -65,6 +68,7 @@ export class CpuMonitor {
     this.graph.update(history.get("cpu"));
     this.avgFreq.set(formatFrequency(cpu.average_frequency));
 
+    this.processes.update(stats.processes?.by_cpu, (p) => formatPercent(p.cpu, 1));
     syncList(this.coreList, this.coreRows, cpu.cores, (c) => String(c.index), (c) => new CoreRow(c));
   }
 }

@@ -11,6 +11,8 @@ pub struct DiskStats {
     pub name: String,
     /// Bağlama noktası (C:\ gibi)
     pub mount_point: String,
+    /// Windows'un kurulu olduğu sürücü
+    pub is_system: bool,
     /// Dosya sistemi (NTFS, FAT32, exFAT...)
     pub file_system: String,
     pub total_space: u64,
@@ -25,6 +27,8 @@ pub struct DiskStats {
 pub struct DiskMonitor {
     disks: Disks,
     last_refresh: Instant,
+    /// "C:" gibi
+    system_drive: Option<String>,
 }
 
 impl DiskMonitor {
@@ -32,6 +36,7 @@ impl DiskMonitor {
         Ok(Self {
             disks: Disks::new_with_refreshed_list()?,
             last_refresh: Instant::now(),
+            system_drive: std::env::var("SystemDrive").ok(),
         })
     }
 
@@ -50,9 +55,14 @@ impl DiskMonitor {
                 let used = total.saturating_sub(available);
                 let io = disk.usage();
 
+                let mount_point = disk.mount_point().display().to_string();
                 DiskStats {
+                    is_system: self
+                        .system_drive
+                        .as_deref()
+                        .is_some_and(|drive| same_drive(&mount_point, drive)),
                     name: disk.name().to_string_lossy().into_owned(),
-                    mount_point: disk.mount_point().display().to_string(),
+                    mount_point,
                     file_system: disk.file_system().to_string_lossy().into_owned(),
                     total_space: total,
                     used_space: used,
@@ -63,5 +73,23 @@ impl DiskMonitor {
                 }
             })
             .collect()
+    }
+}
+
+fn same_drive(mount_point: &str, drive: &str) -> bool {
+    mount_point
+        .trim_end_matches('\\')
+        .eq_ignore_ascii_case(drive)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn drive_letters_match_with_or_without_a_slash() {
+        assert!(same_drive("C:\\", "C:"));
+        assert!(same_drive("d:\\", "D:"));
+        assert!(!same_drive("C:\\mount\\", "C:"));
     }
 }
