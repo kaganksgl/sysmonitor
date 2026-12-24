@@ -2,6 +2,7 @@ import { t } from "../i18n";
 import {
   CARD_IDS,
   REFRESH_INTERVALS,
+  SIZES,
   TRANSPARENCY_MAX,
   type CardId,
   type LanguageSetting,
@@ -61,6 +62,11 @@ export class SettingsPanel {
       button.style.setProperty("--swatch-accent", accent);
     },
   );
+  private size = new RadioGroup<number>(
+    t.size,
+    SIZES.map((value) => ({ value, label: formatPercent(value) })),
+    (size) => this.change({ size }),
+  );
   private cards = new CheckGroup<CardId>(
     t.cards,
     CARD_IDS.map((value) => ({ value, label: t.cardNames[value] })),
@@ -112,6 +118,7 @@ export class SettingsPanel {
       ]),
       setting(t.blur, this.blur.el),
       setting(t.theme, this.theme.el),
+      setting(t.size, this.size.el),
       setting(t.cards, this.cards.el),
       setting(t.refreshRate, this.interval.el),
       setting(t.language, this.language.el),
@@ -187,6 +194,7 @@ export class SettingsPanel {
     setText(this.transparencyValue, formatPercent(s.transparency));
     this.blur.set(s.blur);
     this.theme.set(s.theme);
+    this.size.set(s.size);
     this.cards.set(s.cards);
     this.interval.set(s.refreshInterval);
     this.language.set(s.language);

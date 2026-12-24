@@ -47,6 +47,9 @@ pub fn save_settings(app: AppHandle, settings: Value) -> Result<AppliedSettings,
         apply_blur(&app, &settings)?;
     }
     apply_measuring(&app, &settings);
+    if settings.size != previous.size {
+        window_service::apply_size(&app).map_err(|err| err.to_string())?;
+    }
     if settings.language != previous.language {
         tray_service::set_locale(&app, settings.language.locale());
     }

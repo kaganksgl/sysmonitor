@@ -12,6 +12,8 @@ export const tr: Texts = {
     battery: "Pil",
   },
   drag: "Taşımak için sürükle",
+  miniMode: "Mini mod",
+  fullMode: "Tam boyuta dön",
   cardHint: (name) => `${name} ayrıntıları`,
   monitorError: "Sistem verileri okunamıyor. Yeniden deneniyor…",
 
@@ -74,6 +76,7 @@ export const tr: Texts = {
   transparency: "Saydamlık",
   blur: "Blur",
   blurLevels: { off: "Kapalı", light: "Hafif", strong: "Yoğun" },
+  size: "Boyut",
   theme: "Renk teması",
   cards: "Kartlar",
   cardNames: { cpu: "CPU", memory: "RAM", disk: "Disk", network: "Ağ", gpu: "GPU", battery: "Pil" },

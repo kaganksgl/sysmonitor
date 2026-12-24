@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Mini mode: a single line with the values of your cards, switched with the button next to the gear
+- Four sizes, from 85% to 150%
+
 ## 1.2.0
 
 - New look: digital font, segmented bars, glowing graphs and deep gradient backgrounds

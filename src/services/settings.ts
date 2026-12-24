@@ -27,6 +27,10 @@ export interface Settings {
   alerts: boolean;
   /** Günde bir GitHub'da yeni sürüm aranır */
   checkUpdates: boolean;
+  /** Widget'ın büyüklüğü, yüzde */
+  size: number;
+  /** Tek satırlık küçük görünüm */
+  mini: boolean;
 }
 
 /** Rust'ın denetleyip uyguladığı ayarlar ve gerçekte kullanılan dil */
@@ -37,6 +41,9 @@ export interface AppliedSettings {
 
 /** Ayarlar panelindeki yenileme aralığı seçenekleri (milisaniye) */
 export const REFRESH_INTERVALS = [1000, 2000, 5000];
+
+/** Ayarlar panelindeki boyut seçenekleri (yüzde) */
+export const SIZES = [85, 100, 125, 150];
 
 export const TRANSPARENCY_MAX = 85;
 

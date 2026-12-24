@@ -4,6 +4,7 @@ import { CpuMonitor } from "./components/CpuMonitor";
 import { DiskMonitor } from "./components/DiskMonitor";
 import { GpuMonitor } from "./components/GpuMonitor";
 import { MemoryMonitor } from "./components/MemoryMonitor";
+import { MiniStrip } from "./components/MiniStrip";
 import { NetworkMonitor } from "./components/NetworkMonitor";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { locale, setLocale, t } from "./i18n";
@@ -21,7 +22,7 @@ import {
   setAutostart,
   watchProcesses,
 } from "./services/system";
-import { fitWindowHeight, showWidget } from "./services/window";
+import { fitWindow, FULL_WIDTH, showWidget } from "./services/window";
 import type { SystemStats } from "./types/system";
 import { h, setText } from "./utils/dom";
 
@@ -49,6 +50,9 @@ const SETTINGS_ANIMATION_MS = 230;
 
 const GEAR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>`;
 
+const COLLAPSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>`;
+const EXPAND_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
+
 /** Arayüz baştan kurulurken korunan görünüm */
 interface ViewState {
   page: PageId;
@@ -70,14 +74,20 @@ export class App {
     class: "icon-btn",
     attrs: { type: "button", title: t.settings, "aria-label": t.settings },
   });
+  /** Normal görünümde mini moda, mini modda normal görünüme geçirir */
+  private modeButton = h("button", { class: "icon-btn mode-btn", attrs: { type: "button" } });
   private settingsPanel: SettingsPanel;
+  /** Yalnızca mini modda vardır; o zaman sayfalar ve çubuklar kurulmaz */
+  private mini: MiniStrip | null = null;
   private topbar!: HTMLElement;
   private main!: HTMLElement;
   private bottombar!: HTMLElement;
-  private windowHeight = 0;
+  private windowSize = "";
   private fitQueued = false;
   private saveTimer: number | undefined;
   private closed = new AbortController();
+  /** Kurulu arayüzün düzeni; ayarlardaki düzen bundan farklıysa arayüz yeniden kurulur */
+  private shown = "";
 
   constructor(
     private root: HTMLElement,
@@ -102,9 +112,12 @@ export class App {
       this.stats = view.stats;
     }
     applyAppearance(this.settings);
+    this.shown = describeLayout(this.settings);
     this.render();
     this.applyLock(this.settings.positionLocked);
-    this.navigate(view && this.pages.has(view.page) ? view.page : "overview");
+    // Mini moddan çıkınca önceki sayfaya dönülür
+    const page = view?.page ?? "overview";
+    this.navigate(this.mini || this.pages.has(page) ? page : "overview");
     if (view && view.settingsScroll !== null) {
       this.toggleSettings(true);
       this.settingsPanel.scroll = view.settingsScroll;
@@ -126,7 +139,7 @@ export class App {
 
   private showUpdate(version: string): void {
     this.settingsPanel.setUpdate(version);
-    this.settingsButton.classList.add("has-update");
+    (this.mini ? this.modeButton : this.settingsButton).classList.add("has-update");
     this.settingsButton.title = `${t.settings} · ${t.updateAvailable(version)}`;
     this.settingsButton.setAttribute("aria-label", this.settingsButton.title);
     this.scheduleFit();
@@ -153,6 +166,16 @@ export class App {
   }
 
   private render(): void {
+    const modeLabel = this.settings.mini ? t.fullMode : t.miniMode;
+    this.modeButton.innerHTML = this.settings.mini ? EXPAND_ICON : COLLAPSE_ICON;
+    this.modeButton.title = modeLabel;
+    this.modeButton.setAttribute("aria-label", modeLabel);
+    this.modeButton.addEventListener("click", () => this.toggleMini());
+    if (this.settings.mini) {
+      this.mini = new MiniStrip(this.settings.cards, this.modeButton);
+      this.root.replaceChildren(h("div", { class: "widget is-mini" }, [this.mini.el]));
+      return;
+    }
     const nav = h("nav", { class: "nav", attrs: { "aria-label": t.nav.label } });
     const cards = this.settings.cards.map((id) => CARDS[id](() => this.navigate(id)));
     this.pages.set("overview", {
@@ -190,6 +213,7 @@ export class App {
       )),
       (this.bottombar = h("footer", { class: "bottombar drag-area" }, [
         this.footerInfo,
+        this.modeButton,
         this.settingsButton,
       ])),
       this.settingsPanel.el,
@@ -226,7 +250,7 @@ export class App {
     }
     const page = this.pages.get(id);
     if (page) page.el.scrollTop = 0;
-    void watchProcesses(id === "cpu" || id === "memory");
+    void watchProcesses(!this.mini && (id === "cpu" || id === "memory"));
     if (this.stats) this.updatePage(this.stats);
     this.scheduleFit();
   }
@@ -260,6 +284,7 @@ export class App {
    * widget'ta boş alan kalmaz. Ayarlar açıkken panelin tamamı sığacak kadar uzar.
    */
   private async fitWindow(): Promise<void> {
+    if (this.mini) return this.resize(this.mini.el.offsetWidth, this.mini.el.offsetHeight);
     const page = this.pages.get(this.current);
     if (!page) return;
     const content =
@@ -269,9 +294,14 @@ export class App {
     const height = this.settingsPanel.isOpen
       ? Math.max(content, this.settingsPanel.el.offsetHeight)
       : content;
-    if (Math.abs(height - this.windowHeight) < 1) return;
-    this.windowHeight = height;
-    await fitWindowHeight(height);
+    await this.resize(FULL_WIDTH, height);
+  }
+
+  private async resize(width: number, height: number): Promise<void> {
+    const size = `${Math.ceil(width)}x${Math.ceil(height)}`;
+    if (size === this.windowSize) return;
+    this.windowSize = size;
+    await fitWindow(Math.ceil(width), Math.ceil(height));
   }
 
   private update(stats: SystemStats): void {
@@ -285,7 +315,13 @@ export class App {
 
   /** Sadece görünen sayfa güncellenir; diğerleri açıldıklarında son veriyle dolar. */
   private updatePage(stats: SystemStats): void {
-    this.pages.get(this.current)?.update(stats, this.history);
+    if (this.mini) this.mini.update(stats);
+    else this.pages.get(this.current)?.update(stats, this.history);
+  }
+
+  private toggleMini(): void {
+    this.settings = { ...this.settings, mini: !this.settings.mini };
+    void this.save();
   }
 
   /** Kaydırıcı sürüklenirken her adımda diske yazmamak için kısa süre bekler. */
@@ -299,8 +335,7 @@ export class App {
     const applied = await saveSettings(settings);
     // Bu arada başka bir ayar değiştiyse onun kaydı arayüzü yeniler
     if (this.settings !== settings) return;
-    const shown = [...this.navButtons.keys()].filter((id) => id !== "overview");
-    if (applied.locale === locale && shown.join() === settings.cards.join()) return;
+    if (applied.locale === locale && this.shown === describeLayout(settings)) return;
     setLocale(applied.locale);
     this.rebuild();
   }
@@ -312,6 +347,11 @@ export class App {
     this.scheduleSave();
     if (settings.positionLocked !== previous.positionLocked) this.applyLock(settings.positionLocked);
   }
+}
+
+/** Değiştiğinde arayüzün baştan kurulması gereken ayarlar */
+function describeLayout({ mini, cards }: Settings): string {
+  return JSON.stringify([mini, cards]);
 }
 
 /** "Intel(R) Core(TM) Ultra 7 255H" → "Intel Core Ultra 7 255H" */

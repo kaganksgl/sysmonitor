@@ -55,6 +55,8 @@ export const en = {
     battery: "Power",
   },
   drag: "Drag to move",
+  miniMode: "Mini mode",
+  fullMode: "Back to full size",
   cardHint: (name: string) => `${name} details`,
   monitorError: "System data can't be read. Trying again…",
 
@@ -110,6 +112,7 @@ export const en = {
   transparency: "Transparency",
   blur: "Blur",
   blurLevels,
+  size: "Size",
   theme: "Colour theme",
   cards: "Cards",
   cardNames,

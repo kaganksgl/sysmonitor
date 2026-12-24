@@ -9,6 +9,8 @@ const THEMES: [&str; 16] = [
     "matrix", "ocean", "ember", "gold", "carbon",
 ];
 const TRANSPARENCY_MAX: u64 = 85;
+/// Ayarlar panelindeki boyut seçenekleri (yüzde)
+const SIZES: [u64; 4] = [85, 100, 125, 150];
 
 /// Yenileme aralığının sınırları (milisaniye)
 pub const MIN_INTERVAL_MS: u64 = 500;
@@ -54,6 +56,10 @@ pub struct Settings {
     pub alerts: bool,
     /// Günde bir yeni sürüm var mı diye bak
     pub check_updates: bool,
+    /// Widget'ın büyüklüğü, yüzde
+    pub size: u64,
+    /// Tek satırlık küçük görünüm
+    pub mini: bool,
 }
 
 impl Default for Settings {
@@ -68,6 +74,8 @@ impl Default for Settings {
             cards: vec![Card::Cpu, Card::Memory, Card::Disk, Card::Network],
             alerts: false,
             check_updates: true,
+            size: 100,
+            mini: false,
         }
     }
 }
@@ -102,6 +110,11 @@ impl Settings {
             check_updates: value["checkUpdates"]
                 .as_bool()
                 .unwrap_or(default.check_updates),
+            size: value["size"]
+                .as_u64()
+                .filter(|size| SIZES.contains(size))
+                .unwrap_or(default.size),
+            mini: value["mini"].as_bool().unwrap_or(default.mini),
         }
     }
 }
@@ -137,6 +150,8 @@ mod tests {
             cards: vec![Card::Gpu],
             alerts: true,
             check_updates: false,
+            size: 125,
+            mini: true,
         };
         let json = serde_json::to_value(&settings).unwrap();
         assert_eq!(Settings::from_json(&json), settings);
@@ -157,6 +172,8 @@ mod tests {
             "blur": "extreme",
             "refreshInterval": -5,
             "positionLocked": true,
+            "size": 9000,
+            "mini": "yes",
         }));
         assert_eq!(
             settings,

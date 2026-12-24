@@ -121,6 +121,50 @@ button {
   padding: 1px 3px 3px 9px;
 }
 
+.bottombar .mode-btn {
+  margin-left: auto;
+  margin-right: -6px;
+}
+
+/* Mini mod: genişliği içeriği belirler, pencere ona uyar (app.ts) */
+.mini {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  padding: 4px 4px 4px 11px;
+  white-space: nowrap;
+}
+
+.mini-item {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.mini-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Sabit yer: değer değiştikçe şerit genişleyip daralmaz */
+.mini-value {
+  min-width: 4ch;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  text-shadow: 0 0 10px var(--glow);
+}
+
+.mini-item.is-network .mini-value {
+  min-width: 10ch;
+}
+
+.mini-value.is-high {
+  color: var(--warn);
+}
+
 /* İnce kaydırma çubuğu */
 :is(.pages > *, .settings-body)::-webkit-scrollbar {
   width: 6px;

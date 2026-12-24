@@ -38,20 +38,19 @@ use crate::{
 
 pub const WINDOW_LABEL: &str = "main";
 
-/// tauri.conf.json'daki genişlikle aynı olmalı (mantıksal piksel)
-const WIDTH: f64 = 260.0;
-const MIN_HEIGHT: f64 = 80.0;
-const MAX_HEIGHT: f64 = 1200.0;
+/// Arayüzün isteyebileceği en küçük ve en büyük kenar (sayfa pikseli)
+const MIN_SIDE: f64 = 20.0;
+const MAX_SIDE: f64 = 1200.0;
 
 /// Ekran değişince Windows'un kendi taşıma işlemlerinin bitmesi beklenir
 const DISPLAY_SETTLE: Duration = Duration::from_millis(600);
 
-/// İçeriğin istediği yükseklik (mantıksal piksel)
-pub struct ContentHeight(Mutex<f64>);
+/// İçeriğin istediği genişlik ve yükseklik (sayfa pikseli; boyut ayarı uygulanmadan önce)
+pub struct ContentSize(Mutex<(f64, f64)>);
 
-impl Default for ContentHeight {
+impl Default for ContentSize {
     fn default() -> Self {
-        Self(Mutex::new(220.0))
+        Self(Mutex::new((260.0, 220.0)))
     }
 }
 
@@ -93,15 +92,31 @@ pub fn is_visible() -> bool {
     unsafe { IsWindowVisible(handle()) != 0 }
 }
 
-/// İçeriğin yüksekliği değişince pencereyi buna uydurur.
-pub fn fit(app: &AppHandle, height: f64) {
-    if !height.is_finite() {
+/// İçeriğin boyutu değişince pencereyi buna uydurur.
+pub fn fit(app: &AppHandle, width: f64, height: f64) {
+    if !width.is_finite() || !height.is_finite() {
         return;
     }
-    if let Ok(mut current) = app.state::<ContentHeight>().0.lock() {
-        *current = height.clamp(MIN_HEIGHT, MAX_HEIGHT);
+    if let Ok(mut current) = app.state::<ContentSize>().0.lock() {
+        *current = (
+            width.clamp(MIN_SIDE, MAX_SIDE),
+            height.clamp(MIN_SIDE, MAX_SIDE),
+        );
     }
     apply(app);
+}
+
+/// Boyut ayarını uygular: sayfa yakınlaştırılır, pencere aynı oranda büyür.
+pub fn apply_size(app: &AppHandle) -> tauri::Result<()> {
+    if let Some(window) = main_window(app) {
+        window.set_zoom(zoom(app))?;
+        apply(app);
+    }
+    Ok(())
+}
+
+fn zoom(app: &AppHandle) -> f64 {
+    app.state::<SettingsStore>().settings().size as f64 / 100.0
 }
 
 /// Kayıtlı konumu siler ve widget'ı ana ekranın sağ üstüne koyar.
@@ -127,13 +142,14 @@ fn try_apply(app: &AppHandle) -> tauri::Result<()> {
     let Some(window) = main_window(app) else {
         return Ok(());
     };
-    let height = app
-        .state::<ContentHeight>()
+    let (width, height) = app
+        .state::<ContentSize>()
         .0
         .lock()
-        .map_or(MIN_HEIGHT, |height| *height);
+        .map_or((MIN_SIDE, MIN_SIDE), |size| *size);
+    let zoom = zoom(app);
     let anchor = app.state::<SettingsStore>().position();
-    let Some(rect) = place(anchor, (WIDTH, height), &work_areas(&window)?) else {
+    let Some(rect) = place(anchor, (width * zoom, height * zoom), &work_areas(&window)?) else {
         return Ok(());
     };
 

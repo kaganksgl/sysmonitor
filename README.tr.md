@@ -9,6 +9,7 @@ Bilgisayarının durumunu masaüstünde gösteren küçük bir Windows widget'ı
 - Masaüstünde, pencerelerinin arkasında durur; Win+D'ye basınca da görünür kalır
 - Her bölüm için ayrı sayfa: son 60 ölçümün grafikleri, en çok CPU ve RAM kullanan programlar
 - 16 renk teması, ayarlanabilir saydamlık ve blur
+- Dört boyut ve her şeyi tek satırda gösteren mini mod
 - Türkçe ve İngilizce
 - İsteğe bağlı bildirimler: CPU ya da RAM uzun süre yüksek kalınca, sistem sürücüsü dolmak üzereyken
 
@@ -29,6 +30,7 @@ Windows 11'de (64 bit) geliştirildi ve denendi. Windows 10'da da çalışması 
 
 - **Taşımak için** üst ya da alt kenarından sürükle. Yerini hatırlar.
 - **Bir karta tıklayınca** sayfası açılır. Grafiğin üzerine gelince o andaki değeri okursun. `Esc` geri döner.
+- **Mini mod:** dişlinin yanındaki oklar widget'ı tek satıra küçültür ve geri açar.
 - **Ayarlar** sağ alttaki dişli simgesindedir.
 - **Tepsi simgesi** (saatin yanında): tıklayınca widget'ı gösterir ya da gizler; sağ tıkta konumu sıfırlama, Windows ile başlatma ve çıkış vardır.
 

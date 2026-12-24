@@ -15,7 +15,7 @@ use services::{
     settings_service::SettingsStore,
     tray_service,
     update_service::{self, AvailableUpdate},
-    window_service::{self, ContentHeight},
+    window_service::{self, ContentSize},
 };
 
 const MAX_LOG_BYTES: u128 = 512 * 1024;
@@ -43,7 +43,7 @@ pub fn run() {
         .manage(RefreshInterval::default())
         .manage(Wanted::default())
         .manage(AvailableUpdate::default())
-        .manage(ContentHeight::default())
+        .manage(ContentSize::default())
         .invoke_handler(tauri::generate_handler![
             commands::system::get_system_stats,
             commands::system::watch_processes,
@@ -68,6 +68,7 @@ pub fn run() {
             app.manage(store);
 
             window_service::init(app.handle())?;
+            window_service::apply_size(app.handle())?;
             desktop_service::init();
             if let Err(err) = commands::settings::apply_blur(app.handle(), &settings) {
                 log::error!("{err}");
