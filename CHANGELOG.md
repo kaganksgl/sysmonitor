@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- When looking for a new version fails, for example because the computer is offline at startup, the widget tries again after an hour instead of the next day
+
 ## 1.3.0
 
 - Mini mode: a single line with the values of your cards, switched with the button next to the gear
