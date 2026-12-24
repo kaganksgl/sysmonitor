@@ -4,7 +4,12 @@
 
 A small desktop widget for Windows that shows what your computer is doing: CPU, memory, disk, network, GPU and battery.
 
-![The overview in two themes, and the GPU and disk pages](docs/screenshots.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots.png">
+  <img src="docs/demo.webp" alt="The widget in use: the overview, the CPU and network pages, switching colour themes, and mini mode">
+</picture>
+
+<sub>The real widget, recorded with sample data.</sub>
 
 - Sits on the desktop, below your windows, and stays visible when you press Win+D
 - A page for each part, with graphs of the last 60 measurements and the programs using the most CPU and memory

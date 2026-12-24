@@ -4,7 +4,12 @@
 
 Bilgisayarının durumunu masaüstünde gösteren küçük bir Windows widget'ı: CPU, RAM, disk, ağ, GPU ve pil.
 
-![İki temada ana sayfa, GPU ve disk sayfaları](docs/screenshots.png)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots.png">
+  <img src="docs/demo.tr.webp" alt="Widget kullanımda: ana sayfa, CPU ve ağ sayfaları, renk temaları ve mini mod">
+</picture>
+
+<sub>Gerçek widget, örnek verilerle kaydedildi.</sub>
 
 - Masaüstünde, pencerelerinin arkasında durur; Win+D'ye basınca da görünür kalır
 - Her bölüm için ayrı sayfa: son 60 ölçümün grafikleri, en çok CPU ve RAM kullanan programlar

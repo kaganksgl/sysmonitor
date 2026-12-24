@@ -1,0 +1,112 @@
+<!doctype html>
+<meta charset="UTF-8" />
+<title>sysmonitor demo</title>
+<style>
+  :root {
+    --accent: 96 152 255;
+    --accent-2: 160 130 255;
+  }
+  body {
+    position: relative;
+    width: 680px;
+    height: 420px;
+    margin: 0;
+    overflow: hidden;
+    background: #05070d;
+    color: #f2f6ff;
+    font-family: "Oxanium Variable", sans-serif;
+  }
+  /* The "wallpaper": soft lights in the colours of the current theme. They change at once:
+     the encoder skips the small steps of a slow fade and leaves smudges behind. */
+  .light {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+  }
+  .light:nth-of-type(1) {
+    inset: -120px -60px auto auto;
+    width: 420px;
+    height: 420px;
+    background-color: rgb(var(--accent) / 0.5);
+  }
+  .light:nth-of-type(2) {
+    inset: auto auto -190px -110px;
+    width: 440px;
+    height: 360px;
+    background-color: rgb(var(--accent-2) / 0.3);
+  }
+  .text {
+    position: absolute;
+    left: 40px;
+    top: 128px;
+    width: 320px;
+    transition: opacity 0.2s linear;
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  h1::after {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 3px;
+    margin-top: 14px;
+    border-radius: 2px;
+    background: rgb(var(--accent));
+  }
+  p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: rgb(242 246 255 / 0.82);
+  }
+  .name {
+    position: absolute;
+    left: 40px;
+    bottom: 34px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  iframe {
+    position: absolute;
+    top: 32px;
+    right: 40px;
+    border: 0;
+    border-radius: 8px;
+    backdrop-filter: blur(24px);
+    box-shadow: 0 14px 40px rgb(0 0 0 / 0.45);
+  }
+  #pointer,
+  #ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+  }
+  #ring {
+    width: 34px;
+    height: 34px;
+    margin: -17px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-sizing: border-box;
+    opacity: 0;
+  }
+</style>
+<div class="light"></div>
+<div class="light"></div>
+<section class="text">
+  <h1></h1>
+  <p></p>
+</section>
+<div class="name">sysmonitor</div>
+<iframe title="widget"></iframe>
+<div id="ring"></div>
+<svg id="pointer" width="17" height="24" viewBox="0 0 17 24">
+  <path d="M1 1v18l4.6-4.2 3 7 3.2-1.4-3-6.8H15z" fill="#fff" stroke="#111" stroke-width="1.3" />
+</svg>
+<script type="module" src="./stage.js"></script>
