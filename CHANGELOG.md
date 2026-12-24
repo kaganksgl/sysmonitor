@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - New look: digital font, segmented bars, glowing graphs and deep gradient backgrounds
 - Darker, sharper colours in every theme, and six new ones: Cyber, Matrix, Ocean, Ember, Gold and Carbon
