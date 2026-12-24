@@ -10,8 +10,8 @@ use tauri::{
 };
 use tauri_plugin_autostart::ManagerExt;
 
-/// Frontend'e "konumu varsayılana al" der (src/services/window.ts).
-pub const RESET_POSITION_EVENT: &str = "reset-position";
+use crate::services::window_service;
+
 /// Otomatik başlatma tepsiden değiştiğinde ayarlar panelini günceller.
 pub const AUTOSTART_EVENT: &str = "autostart-changed";
 
@@ -54,7 +54,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             "toggle" => toggle_window(app),
             "reset_position" => {
                 show_window(app);
-                let _ = app.emit(RESET_POSITION_EVENT, ());
+                window_service::reset_position(app);
             }
             "autostart" => {
                 // Menü öğesinin işareti tıklanınca kendiliğinden değişir; yeni durumu uygula

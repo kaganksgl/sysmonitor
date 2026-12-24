@@ -7,11 +7,11 @@ What has to change before sysmonitor can be handed to other people. Each item is
 
 - [x] **A1. Project clean-up.** Two empty `format.rs` files, `authors = ["you"]`, a 0-byte favicon,
       "MIT License" in the copyright field, a comment that says the opposite of the code.
-- [ ] **A2. Security hardening.** No Content-Security-Policy is set, the whole Tauri API is exposed on
+- [x] **A2. Security hardening.** No Content-Security-Policy is set, the whole Tauri API is exposed on
       `window`, and the page holds permissions it never uses.
-- [ ] **A3. Saved settings are trusted blindly.** A damaged or outdated value (unknown theme, text where a
+- [x] **A3. Saved settings are trusted blindly.** A damaged or outdated value (unknown theme, text where a
       number belongs) reaches the UI and Rust unchecked. Validate every field, and add automated tests.
-- [ ] **A4. The window can leave the screen.** Detail pages grow downwards past the bottom edge; nothing
+- [x] **A4. The window can leave the screen.** Detail pages grow downwards past the bottom edge; nothing
       happens when a monitor is unplugged or the resolution/scale changes while running.
 - [ ] **A5. Win+D hides the widget.** A desktop widget must stay visible when the desktop is shown.
 - [ ] **A6. Work is wasted while hidden.** Measuring and drawing continue when the widget is hidden from the tray.

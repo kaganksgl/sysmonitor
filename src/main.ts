@@ -3,8 +3,7 @@ import "./styles/themes.css";
 import "./styles/components.css";
 
 import { App } from "./app";
+import { loadSettings } from "./services/settings";
 
-window.addEventListener("DOMContentLoaded", () => {
-  const root = document.getElementById("app");
-  if (root) void new App(root).start();
-});
+const root = document.getElementById("app");
+if (root) void loadSettings().then((settings) => new App(root, settings).start());

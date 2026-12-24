@@ -5,11 +5,11 @@
 //! widget'ı neredeyse hiç odakta olmadığı için burada odaktan bağımsız çalışan
 //! `SetWindowCompositionAttribute` API'si kullanılır.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::ffi::c_void;
 
 /// Ayarlar panelindeki blur seviyeleri.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum BlurLevel {
     /// Efekt yok: arkadaki masaüstü net görünür
@@ -20,7 +20,6 @@ pub enum BlurLevel {
     Strong,
 }
 
-#[cfg(windows)]
 mod imp {
     use super::{BlurLevel, c_void};
 
@@ -119,13 +118,4 @@ mod imp {
     }
 }
 
-#[cfg(windows)]
 pub use imp::{apply_blur, round_corners};
-
-#[cfg(not(windows))]
-pub fn apply_blur(_hwnd: *mut c_void, _level: BlurLevel) -> Result<(), String> {
-    Ok(())
-}
-
-#[cfg(not(windows))]
-pub fn round_corners(_hwnd: *mut c_void) {}

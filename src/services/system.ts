@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
-import type { BlurLevel, SystemStats } from "../types/system";
+import type { SystemStats } from "../types/system";
 
 /** Rust tarafının her saniye gönderdiği olay (services/monitoring_service.rs) */
 const STATS_EVENT = "system-stats";
@@ -14,15 +14,6 @@ export function getLatestStats(): Promise<SystemStats | null> {
 /** Her yeni ölçümde `callback` çağrılır. */
 export function onStats(callback: (stats: SystemStats) => void): Promise<UnlistenFn> {
   return listen<SystemStats>(STATS_EVENT, (event) => callback(event.payload));
-}
-
-/** Ölçümler arası süreyi (milisaniye) değiştirir; Rust 500–10000 aralığına sıkıştırır. */
-export function setRefreshInterval(ms: number): Promise<number> {
-  return invoke<number>("set_refresh_interval", { ms });
-}
-
-export function setBlur(level: BlurLevel): Promise<void> {
-  return invoke("set_blur", { level });
 }
 
 /** Widget Windows açılışında başlıyor mu? */
@@ -43,9 +34,4 @@ export function quitApp(): Promise<void> {
 /** Otomatik başlatma tepsi menüsünden değiştirildiğinde çağrılır. */
 export function onAutostartChanged(callback: (enabled: boolean) => void): Promise<UnlistenFn> {
   return listen<boolean>("autostart-changed", (event) => callback(event.payload));
-}
-
-/** Tepsi menüsünden "Konumu sıfırla" seçildiğinde çağrılır. */
-export function onResetPosition(callback: () => void): Promise<UnlistenFn> {
-  return listen("reset-position", () => callback());
 }

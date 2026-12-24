@@ -22,9 +22,6 @@ use crate::{
 /// Frontend'in dinlediği olayın adı.
 pub const STATS_EVENT: &str = "system-stats";
 
-/// Yenileme aralığının sınırları (milisaniye)
-pub const MIN_INTERVAL_MS: u64 = 500;
-pub const MAX_INTERVAL_MS: u64 = 10_000;
 const DEFAULT_INTERVAL_MS: u64 = 1_000;
 
 /// Bekleme bu adımlarla yapılır; aralık değiştirilince en geç bu kadar sürede uygulanır.
@@ -40,10 +37,8 @@ impl Default for RefreshInterval {
 }
 
 impl RefreshInterval {
-    pub fn set(&self, ms: u64) -> u64 {
-        let ms = ms.clamp(MIN_INTERVAL_MS, MAX_INTERVAL_MS);
+    pub fn set(&self, ms: u64) {
         self.0.store(ms, Ordering::Relaxed);
-        ms
     }
 
     fn get(&self) -> Duration {

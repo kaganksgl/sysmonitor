@@ -4,19 +4,16 @@ import { MemoryMonitor } from "./components/MemoryMonitor";
 import { NetworkMonitor, primaryInterface } from "./components/NetworkMonitor";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { StatCard } from "./components/StatCard";
-import { applyAppearance, loadSettings, saveSettings, type Settings } from "./services/settings";
+import { applyAppearance, saveSettings, type Settings } from "./services/settings";
 import {
   getAutostart,
   getLatestStats,
   onAutostartChanged,
-  onResetPosition,
   onStats,
   quitApp,
   setAutostart,
-  setBlur,
-  setRefreshInterval,
 } from "./services/system";
-import { resetPosition, restorePosition, setWindowHeight, showWindow, trackPosition } from "./services/window";
+import { fitWindowHeight, showWidget } from "./services/window";
 import type { SystemStats } from "./types/system";
 import { h, setText } from "./utils/dom";
 import { formatBytes, formatFrequency, formatPercent, formatSpeed } from "./utils/format";
@@ -45,7 +42,6 @@ const SETTINGS_ANIMATION_MS = 230;
 const GEAR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>`;
 
 export class App {
-  private settings: Settings = loadSettings();
   private stats: SystemStats | null = null;
   private current: PageId = "overview";
 
@@ -71,8 +67,12 @@ export class App {
   private bottombar!: HTMLElement;
   private windowHeight = 0;
   private fitQueued = false;
+  private saveTimer: number | undefined;
 
-  constructor(private root: HTMLElement) {
+  constructor(
+    private root: HTMLElement,
+    private settings: Settings,
+  ) {
     this.settingsPanel = new SettingsPanel(this.settings, {
       onChange: (s) => this.updateSettings(s),
       onClose: () => this.toggleSettings(false),
@@ -91,16 +91,11 @@ export class App {
     this.render();
     this.applyLock(this.settings.positionLocked);
     this.navigate("overview");
-    void setRefreshInterval(this.settings.refreshInterval);
 
-    // Pencere görünmeden önce boyut, efekt ve konum ayarlanır, böylece açılışta zıplama olmaz
+    // Pencere görünmeden önce boyutlandırılır, böylece açılışta zıplama olmaz
     await this.fitWindow().catch(() => undefined);
-    await Promise.allSettled([setBlur(this.settings.blur), restorePosition()]);
-    await showWindow();
-    void trackPosition();
+    await showWidget();
 
-    // Tepsi menüsünden gelen istekler
-    void onResetPosition(() => void resetPosition());
     void onAutostartChanged((enabled) => this.settingsPanel.setAutostart(enabled));
     void getAutostart().then((enabled) => this.settingsPanel.setAutostart(enabled));
 
@@ -211,7 +206,7 @@ export class App {
     const height = this.settingsPanel.isOpen ? Math.max(content, this.settingsPanel.el.offsetHeight) : content;
     if (Math.abs(height - this.windowHeight) < 1) return;
     this.windowHeight = height;
-    await setWindowHeight(height);
+    await fitWindowHeight(height);
   }
 
   private update(stats: SystemStats): void {
@@ -256,13 +251,17 @@ export class App {
     }
   }
 
+  /** Kaydırıcı sürüklenirken her adımda diske yazmamak için kısa süre bekler. */
+  private scheduleSave(): void {
+    window.clearTimeout(this.saveTimer);
+    this.saveTimer = window.setTimeout(() => void saveSettings(this.settings), 150);
+  }
+
   private updateSettings(settings: Settings): void {
     const previous = this.settings;
     this.settings = settings;
     applyAppearance(settings);
-    saveSettings(settings);
-    if (settings.blur !== previous.blur) void setBlur(settings.blur);
-    if (settings.refreshInterval !== previous.refreshInterval) void setRefreshInterval(settings.refreshInterval);
+    this.scheduleSave();
     if (settings.positionLocked !== previous.positionLocked) this.applyLock(settings.positionLocked);
   }
 }

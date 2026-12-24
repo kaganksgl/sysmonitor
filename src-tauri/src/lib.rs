@@ -1,3 +1,6 @@
+#[cfg(not(windows))]
+compile_error!("sysmonitor yalnızca Windows için yazılmıştır");
+
 pub mod commands;
 pub mod models;
 pub mod monitoring;
@@ -8,7 +11,9 @@ use tauri::Manager;
 
 use services::{
     monitoring_service::{self, LatestStats, RefreshInterval},
+    settings_service::SettingsStore,
     tray_service,
+    window_service::{self, ContentHeight},
 };
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -23,23 +28,28 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
-        .plugin(tauri_plugin_opener::init())
         .manage(LatestStats::default())
         .manage(RefreshInterval::default())
+        .manage(ContentHeight::default())
         .invoke_handler(tauri::generate_handler![
             commands::system::get_system_stats,
-            commands::system::set_blur,
-            commands::system::set_refresh_interval,
+            commands::settings::get_settings,
+            commands::settings::save_settings,
+            commands::window::fit_window,
+            commands::window::show_widget,
             commands::app::get_autostart,
             commands::app::set_autostart,
             commands::app::quit_app,
         ])
         .setup(|app| {
-            #[cfg(windows)]
-            if let Some(window) = app.get_webview_window("main") {
-                if let Ok(hwnd) = window.hwnd() {
-                    utils::window_effects::round_corners(hwnd.0);
-                }
+            let store = SettingsStore::load(app.path().app_config_dir()?.join("settings.json"));
+            let settings = store.settings();
+            app.state::<RefreshInterval>().set(settings.refresh_interval);
+            app.manage(store);
+
+            window_service::init(app.handle())?;
+            if let Err(err) = commands::settings::apply_blur(app.handle(), &settings) {
+                eprintln!("{err}");
             }
 
             tray_service::create(app.handle())?;
