@@ -37,7 +37,7 @@ What has to change before sysmonitor can be handed to other people. Each item is
 
 ## C. Ship
 
-- [ ] **C1. Own icon** instead of the Tauri logo (app, tray, installer).
+- [x] **C1. Own icon** instead of the Tauri logo (app, tray, installer).
 - [ ] **C2. Installer check:** install, run, start with Windows, upgrade, uninstall without leftovers.
 - [ ] **C3. Continuous integration:** type check, tests and lints on every push; a release workflow that builds the
       installer and prepares a draft release from a version tag.
