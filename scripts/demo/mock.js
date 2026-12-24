@@ -131,6 +131,7 @@
     blur: "strong",
     refreshInterval: 1000,
     positionLocked: false,
+    alwaysOnTop: false,
     language: locale,
     cards: ["cpu", "memory", "disk", "network", "gpu", "battery"],
     alerts: false,
@@ -157,6 +158,7 @@
     save_settings: ({ settings: next }) => ({ settings: (settings = next), locale }),
     get_system_stats: () => latest,
     get_autostart: () => true,
+    get_shortcut: () => ({ shortcut: "Ctrl+Alt+M", active: true }),
     get_version: () => demo.version,
     get_update: () => null,
     fit_window: ({ width, height }) => {

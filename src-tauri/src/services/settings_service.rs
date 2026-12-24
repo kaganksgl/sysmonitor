@@ -8,13 +8,15 @@ use std::{
 
 use serde_json::{Value, json};
 
-use crate::models::settings::Settings;
+use crate::models::{settings::Settings, shortcut::Shortcut};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 struct Stored {
     settings: Settings,
     /// Widget'ın kullanıcı tarafından bırakıldığı yer (fiziksel piksel)
     position: Option<(i32, i32)>,
+    /// Widget'ı öne getiren kısayol
+    shortcut: Option<Shortcut>,
 }
 
 pub struct SettingsStore {
@@ -31,6 +33,9 @@ impl SettingsStore {
             .map(|value| Stored {
                 settings: Settings::from_json(&value["settings"]),
                 position: read_position(&value["position"]),
+                shortcut: value["shortcut"]
+                    .as_str()
+                    .and_then(|text| text.parse().ok()),
             })
             .unwrap_or_default();
         Self {
@@ -47,12 +52,20 @@ impl SettingsStore {
         self.lock().position
     }
 
+    pub fn shortcut(&self) -> Option<Shortcut> {
+        self.lock().shortcut
+    }
+
     pub fn set_settings(&self, settings: Settings) -> io::Result<()> {
         self.update(|data| data.settings = settings)
     }
 
     pub fn set_position(&self, position: Option<(i32, i32)>) -> io::Result<()> {
         self.update(|data| data.position = position)
+    }
+
+    pub fn set_shortcut(&self, shortcut: Option<Shortcut>) -> io::Result<()> {
+        self.update(|data| data.shortcut = shortcut)
     }
 
     fn update(&self, change: impl FnOnce(&mut Stored)) -> io::Result<()> {
@@ -81,6 +94,7 @@ fn write(path: &Path, data: &Stored) -> io::Result<()> {
     let value = json!({
         "settings": data.settings,
         "position": data.position.map(|(x, y)| json!({ "x": x, "y": y })),
+        "shortcut": data.shortcut.map(|shortcut| shortcut.to_string()),
     });
     let temp = path.with_extension("tmp");
     fs::write(&temp, serde_json::to_vec_pretty(&value)?)?;
@@ -115,10 +129,14 @@ mod tests {
         };
         store.set_settings(settings.clone()).unwrap();
         store.set_position(Some((-120, 40))).unwrap();
+        let shortcut = "Ctrl+Alt+M".parse().ok();
+        store.set_shortcut(shortcut).unwrap();
 
         let reloaded = SettingsStore::load(path.clone());
         assert_eq!(reloaded.settings(), settings);
         assert_eq!(reloaded.position(), Some((-120, 40)));
+        assert_eq!(reloaded.shortcut(), shortcut);
+        assert!(shortcut.is_some());
 
         reloaded.set_position(None).unwrap();
         assert_eq!(SettingsStore::load(path.clone()).position(), None);

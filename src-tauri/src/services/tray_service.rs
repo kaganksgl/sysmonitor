@@ -10,7 +10,10 @@ use tauri::{
 };
 use tauri_plugin_autostart::ManagerExt;
 
-use crate::{services::window_service, utils::locale::Locale};
+use crate::{
+    services::{desktop_service, window_service},
+    utils::locale::Locale,
+};
 
 /// Otomatik başlatma tepsiden değiştiğinde ayarlar panelini günceller.
 pub const AUTOSTART_EVENT: &str = "autostart-changed";
@@ -121,13 +124,20 @@ pub fn show_window(app: &AppHandle) {
     }
 }
 
+pub fn hide_window(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.hide();
+    }
+    desktop_service::set_raised(false);
+}
+
 fn toggle_window(app: &AppHandle) {
     let Some(window) = app.get_webview_window("main") else {
         return;
     };
     let visible = window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(false);
     if visible {
-        let _ = window.hide();
+        hide_window(app);
     } else {
         show_window(app);
     }

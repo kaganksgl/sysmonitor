@@ -3,11 +3,15 @@
 //! Win+D'de ("Masaüstünü göster") Windows, masaüstü penceresini diğer bütün
 //! pencerelerin üstüne çıkarır. Sıradan bir "en alttaki pencere" bu sırada gizlenir;
 //! burada widget masaüstü penceresini izler ve onun hemen üstüne yerleştirilir.
+//!
+//! "Her zaman üstte" ayarı açıkken ya da kısayolla öne getirildiğinde ise bütün
+//! pencerelerin üstünde durur.
 
 use std::{
     ptr,
     sync::{
         OnceLock,
+        atomic::{AtomicBool, Ordering},
         mpsc::{Receiver, RecvTimeoutError, Sender, channel},
     },
     thread,
@@ -21,8 +25,9 @@ use windows_sys::{
             Accessibility::{HWINEVENTHOOK, SetWinEventHook},
             WindowsAndMessaging::{
                 EVENT_SYSTEM_FOREGROUND, FindWindowExW, GW_HWNDPREV, GWL_EXSTYLE, GetWindow,
-                GetWindowLongPtrW, HWND_BOTTOM, HWND_TOP, IsWindowVisible, SWP_NOACTIVATE,
-                SWP_NOMOVE, SWP_NOSIZE, SetWindowPos, WINEVENT_OUTOFCONTEXT, WS_EX_TOPMOST,
+                GetWindowLongPtrW, HWND_BOTTOM, HWND_NOTOPMOST, HWND_TOP, HWND_TOPMOST,
+                IsWindowVisible, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos,
+                WINEVENT_OUTOFCONTEXT, WS_EX_TOPMOST,
             },
         },
     },
@@ -42,6 +47,10 @@ const CHECK_DELAYS: [Duration; 3] = [
 const IDLE_CHECK: Duration = Duration::from_millis(700);
 
 static FOREGROUND_CHANGED: OnceLock<Sender<()>> = OnceLock::new();
+/// "Her zaman üstte" ayarı
+static ALWAYS_ON_TOP: AtomicBool = AtomicBool::new(false);
+/// Kısayolla geçici olarak öne getirildi
+static RAISED: AtomicBool = AtomicBool::new(false);
 
 /// Ana iş parçacığında çağrılmalıdır: olaylar onun mesaj döngüsünden gelir.
 pub fn init() {
@@ -62,6 +71,29 @@ pub fn init() {
             WINEVENT_OUTOFCONTEXT,
         )
     };
+}
+
+pub fn set_always_on_top(enabled: bool) {
+    ALWAYS_ON_TOP.store(enabled, Ordering::Relaxed);
+    RAISED.store(false, Ordering::Relaxed);
+    keep_in_place();
+}
+
+pub(super) fn is_always_on_top() -> bool {
+    ALWAYS_ON_TOP.load(Ordering::Relaxed)
+}
+
+pub(super) fn set_raised(raised: bool) {
+    RAISED.store(raised, Ordering::Relaxed);
+    keep_in_place();
+}
+
+pub(super) fn is_raised() -> bool {
+    RAISED.load(Ordering::Relaxed)
+}
+
+fn belongs_on_top() -> bool {
+    is_always_on_top() || is_raised()
 }
 
 unsafe extern "system" fn on_foreground_changed(
@@ -86,21 +118,24 @@ fn watch(events: &Receiver<()>) {
                     thread::sleep(delay);
                     // Beklerken gelen olaylar bu denetimle zaten karşılanır
                     while events.try_recv().is_ok() {}
-                    keep_above_desktop();
+                    keep_in_place();
                 }
             }
-            Err(RecvTimeoutError::Timeout) => keep_above_desktop(),
+            Err(RecvTimeoutError::Timeout) => keep_in_place(),
             Err(RecvTimeoutError::Disconnected) => return,
         }
     }
 }
 
-fn keep_above_desktop() {
+fn keep_in_place() {
     let widget = window_service::handle();
-    let Some(desktop) = desktop_window() else {
-        return;
+    let in_place = if belongs_on_top() {
+        is_topmost(widget)
+    } else {
+        !is_topmost(widget)
+            && desktop_window().is_none_or(|desktop| is_directly_above(widget, desktop))
     };
-    if !is_directly_above(widget, desktop) {
+    if !in_place {
         unsafe {
             SetWindowPos(
                 widget,
@@ -118,6 +153,13 @@ fn keep_above_desktop() {
 
 /// Widget'ın z sırasında arkasına konması gereken pencere (`SetWindowPos` için).
 pub(super) fn insert_after(widget: HWND) -> HWND {
+    if belongs_on_top() {
+        return HWND_TOPMOST;
+    }
+    if is_topmost(widget) {
+        // Önce bu özellik kaldırılır; bir sonraki denetim yerine koyar
+        return HWND_NOTOPMOST;
+    }
     let Some(desktop) = desktop_window() else {
         return HWND_BOTTOM;
     };

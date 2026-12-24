@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Always on top: keep the widget above your other windows
+- Keyboard shortcut of your choice that brings the widget to the front from anywhere and puts it away again
+
 ## 1.3.2
 
 - The network card no longer cuts off speeds with three digits, such as 409.6 KB/s

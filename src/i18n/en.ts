@@ -1,5 +1,6 @@
 import type { BlurLevel, InterfaceType } from "../types/system";
 import type { ThemeId } from "../services/themes";
+import type { ShortcutError } from "../services/shortcut";
 import type { CardId, LanguageSetting } from "../services/settings";
 
 const blurLevels: Record<BlurLevel, string> = { off: "Off", light: "Light", strong: "Strong" };
@@ -41,6 +42,13 @@ const cardNames: Record<CardId, string> = {
   network: "Network",
   gpu: "GPU",
   battery: "Battery",
+};
+
+const shortcutErrors: Record<ShortcutError, string> = {
+  invalid: "Hold at least two of Ctrl, Alt and Shift. Click to try again.",
+  types: "Those keys type a character on your keyboard. Click to try others.",
+  taken: "Another program uses those keys. Click to try others.",
+  storage: "The shortcut could not be saved.",
 };
 
 export const en = {
@@ -122,6 +130,14 @@ export const en = {
   language: "Language",
   languages,
   lockPosition: "Lock position",
+  alwaysOnTop: "Always on top",
+  alwaysOnTopHint: "Stays above other windows. Some full-screen games still cover it.",
+  shortcut: "Shortcut",
+  shortcutHint: "Brings the widget to the front from anywhere; press again to put it away.",
+  shortcutNone: "Not set",
+  shortcutPress: "Press keys…",
+  shortcutHelp: "Two of Ctrl, Alt and Shift with a letter, number or F key. Esc cancels, Delete removes.",
+  shortcutErrors,
   alerts: "High usage alerts",
   alertsHint: "Notifies you when CPU stays above 85%, RAM above 90% or the system drive above 95%.",
   autostart: "Start with Windows",

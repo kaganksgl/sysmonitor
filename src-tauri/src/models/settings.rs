@@ -49,6 +49,8 @@ pub struct Settings {
     pub refresh_interval: u64,
     /// Açıkken widget sürüklenemez
     pub position_locked: bool,
+    /// Masaüstünde değil, bütün pencerelerin üstünde durur
+    pub always_on_top: bool,
     pub language: Language,
     /// Gösterilen kartlar; en az bir tane
     pub cards: Vec<Card>,
@@ -70,6 +72,7 @@ impl Default for Settings {
             blur: BlurLevel::Strong,
             refresh_interval: 1_000,
             position_locked: false,
+            always_on_top: false,
             language: Language::Auto,
             cards: vec![Card::Cpu, Card::Memory, Card::Disk, Card::Network],
             alerts: false,
@@ -104,6 +107,9 @@ impl Settings {
             position_locked: value["positionLocked"]
                 .as_bool()
                 .unwrap_or(default.position_locked),
+            always_on_top: value["alwaysOnTop"]
+                .as_bool()
+                .unwrap_or(default.always_on_top),
             language: read(&value["language"]).unwrap_or(default.language),
             cards: read_cards(&value["cards"]).unwrap_or(default.cards),
             alerts: value["alerts"].as_bool().unwrap_or(default.alerts),
@@ -146,6 +152,7 @@ mod tests {
             blur: BlurLevel::Light,
             refresh_interval: 5_000,
             position_locked: true,
+            always_on_top: true,
             language: Language::En,
             cards: vec![Card::Gpu],
             alerts: true,

@@ -13,7 +13,7 @@ use services::{
     desktop_service,
     monitoring_service::{self, LatestStats, RefreshInterval, Wanted},
     settings_service::SettingsStore,
-    tray_service,
+    shortcut_service, tray_service,
     update_service::{self, AvailableUpdate},
     window_service::{self, ContentSize},
 };
@@ -50,6 +50,9 @@ pub fn run() {
             commands::system::watch_processes,
             commands::settings::get_settings,
             commands::settings::save_settings,
+            commands::shortcut::get_shortcut,
+            commands::shortcut::set_shortcut,
+            commands::shortcut::pause_shortcut,
             commands::window::fit_window,
             commands::window::show_widget,
             commands::app::get_autostart,
@@ -72,6 +75,8 @@ pub fn run() {
             window_service::init(app.handle())?;
             window_service::apply_size(app.handle())?;
             desktop_service::init();
+            desktop_service::set_always_on_top(settings.always_on_top);
+            shortcut_service::init(app.handle());
             if let Err(err) = commands::settings::apply_blur(app.handle(), &settings) {
                 log::error!("{err}");
             }

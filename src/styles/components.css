@@ -714,10 +714,21 @@
     0 0 0 4px var(--accent-color);
 }
 
-.setting-toggle {
+.setting-toggle,
+.setting-shortcut {
   flex-direction: row;
   align-items: center;
+}
+
+.setting-toggle {
   cursor: pointer;
+}
+
+/* Kısayol düğmesi; tuşlar tek satırda kalır */
+.shortcut {
+  flex: none;
+  min-width: 74px;
+  padding: 4px 8px;
 }
 
 /* Açma/kapama anahtarı */

@@ -14,6 +14,7 @@ import type { BlurLevel } from "../types/system";
 import { h, setText } from "../utils/dom";
 import { formatPercent } from "../utils/format";
 import { CheckGroup, RadioGroup, Toggle } from "./controls";
+import { ShortcutInput } from "./ShortcutInput";
 import { UpdateButton } from "./UpdateButton";
 
 const BLUR_LEVELS: BlurLevel[] = ["off", "light", "strong"];
@@ -85,6 +86,7 @@ export class SettingsPanel {
   );
   private version = h("span", { class: "setting-value" });
   private lock = new Toggle(t.lockPosition, (positionLocked) => this.change({ positionLocked }));
+  private onTop = new Toggle(t.alwaysOnTop, (alwaysOnTop) => this.change({ alwaysOnTop }), t.alwaysOnTopHint);
   private alerts = new Toggle(t.alerts, (alerts) => this.change({ alerts }), t.alertsHint);
   private updates = new Toggle(
     t.checkUpdates,
@@ -121,6 +123,8 @@ export class SettingsPanel {
       setting(t.refreshRate, this.interval.el),
       setting(t.language, this.language.el),
       this.lock.el,
+      this.onTop.el,
+      new ShortcutInput().el,
       this.autostart.el,
       this.alerts.el,
       this.updates.el,
@@ -200,6 +204,7 @@ export class SettingsPanel {
     this.interval.set(s.refreshInterval);
     this.language.set(s.language);
     this.lock.set(s.positionLocked);
+    this.onTop.set(s.alwaysOnTop);
     this.alerts.set(s.alerts);
     this.updates.set(s.checkUpdates);
   }

@@ -22,14 +22,14 @@ use windows_sys::Win32::{
         WindowsAndMessaging::{
             GWL_EXSTYLE, IsWindowVisible, SPI_SETWORKAREA, STYLESTRUCT, SWP_NOACTIVATE,
             SWP_NOZORDER, SetWindowPos, WINDOWPOS, WM_DISPLAYCHANGE, WM_DPICHANGED,
-            WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE, WM_SETTINGCHANGE, WM_STYLECHANGING,
+            WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE, WM_HOTKEY, WM_SETTINGCHANGE, WM_STYLECHANGING,
             WM_WINDOWPOSCHANGING, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
         },
     },
 };
 
 use crate::{
-    services::{desktop_service, settings_service::SettingsStore},
+    services::{desktop_service, settings_service::SettingsStore, shortcut_service},
     utils::{
         placement::{WorkArea, place},
         window_effects,
@@ -251,7 +251,12 @@ unsafe extern "system" fn window_proc(
         WM_EXITSIZEMOVE => drag_finished(),
         WM_DISPLAYCHANGE | WM_DPICHANGED => display_changed(),
         WM_SETTINGCHANGE if wparam == SPI_SETWORKAREA as usize => display_changed(),
-        // Tıklanınca da dahil, widget hiçbir zaman diğer pencerelerin önüne geçmez
+        WM_HOTKEY => {
+            if let Some(app) = APP.get() {
+                shortcut_service::pressed(app);
+            }
+        }
+        // Tıklanınca da dahil, z sırasındaki yeri yalnızca desktop_service belirler
         WM_WINDOWPOSCHANGING => {
             let position = unsafe { &mut *(lparam as *mut WINDOWPOS) };
             if position.flags & SWP_NOZORDER == 0 {

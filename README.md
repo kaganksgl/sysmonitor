@@ -14,6 +14,7 @@ A small desktop widget for Windows that shows what your computer is doing: CPU, 
 - Sits on the desktop, below your windows, and stays visible when you press Win+D
 - A page for each part, with graphs of the last 60 measurements and the programs using the most CPU and memory
 - 16 colour themes, adjustable transparency and blur
+- Always on top if you like, or brought to the front with a shortcut of your choice
 - Four sizes, and a mini mode that shows everything in a single line
 - English and Turkish
 - Optional notifications when CPU or memory use stays high or the system drive is almost full
@@ -36,6 +37,7 @@ Developed and tested on Windows 11 (64-bit). It should also run on Windows 10, w
 - **Move** it by dragging the top or bottom edge. It remembers its place.
 - **Click a card** to open its page. Point at a graph to read a value. `Esc` goes back.
 - **Mini mode:** the arrows next to the gear shrink the widget to one line, and bring it back.
+- **Always on top** and a **keyboard shortcut** are in the settings. The shortcut brings the widget in front of your windows and puts it away again.
 - **Settings** are behind the gear at the bottom right. A dot on the gear means a new version is ready; one click installs it.
 - **Tray icon** (next to the clock): click to show or hide the widget, right-click for reset position, start with Windows and quit.
 

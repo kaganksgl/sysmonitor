@@ -20,6 +20,8 @@ export interface Settings {
   refreshInterval: number;
   /** Açıkken widget sürüklenemez */
   positionLocked: boolean;
+  /** Masaüstünde değil, bütün pencerelerin üstünde durur */
+  alwaysOnTop: boolean;
   language: LanguageSetting;
   /** Ana sayfada gösterilen kartlar */
   cards: CardId[];

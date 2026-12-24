@@ -6,6 +6,7 @@ use tauri::{AppHandle, Manager, State};
 use crate::{
     models::settings::{Card, Settings},
     services::{
+        desktop_service,
         monitoring_service::{RefreshInterval, Wanted},
         settings_service::SettingsStore,
         tray_service, window_service,
@@ -49,6 +50,9 @@ pub fn save_settings(app: AppHandle, settings: Value) -> Result<AppliedSettings,
     apply_measuring(&app, &settings);
     if settings.size != previous.size {
         window_service::apply_size(&app).map_err(|err| err.to_string())?;
+    }
+    if settings.always_on_top != previous.always_on_top {
+        desktop_service::set_always_on_top(settings.always_on_top);
     }
     if settings.language != previous.language {
         tray_service::set_locale(&app, settings.language.locale());
