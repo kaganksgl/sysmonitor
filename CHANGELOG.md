@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.2
 
 - The network card no longer cuts off speeds with three digits, such as 409.6 KB/s
 

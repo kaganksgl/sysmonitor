@@ -1,6 +1,6 @@
 [package]
 name = "sysmonitor"
-version = "1.3.1"
+version = "1.3.2"
 license = "MIT"
 description = "Desktop system monitor widget for Windows"
 authors = ["kaganksgl"]
