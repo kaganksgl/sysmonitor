@@ -4,11 +4,12 @@
   --tint-alpha: 0.82;
 
   --text: rgb(var(--ink));
-  --text-muted: rgb(var(--ink) / 0.6);
+  --text-muted: rgb(var(--ink) / 0.72);
   --line: rgb(var(--ink) / 0.1);
   --track: rgb(var(--ink) / 0.1);
   --accent-color: rgb(var(--accent));
-  --warn: rgb(214 92 92);
+  --accent-text: rgb(var(--accent-strong));
+  --warn: rgb(182 56 56);
   --card-bg: rgb(255 255 255 / 0.34);
   --card-bg-hover: rgb(255 255 255 / 0.5);
   --panel-bg: rgb(var(--tint) / 0.97);

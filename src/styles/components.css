@@ -27,7 +27,7 @@
 }
 
 .nav-btn.is-active {
-  background: var(--accent-color);
+  background: var(--accent-text);
   color: rgb(var(--tint));
 }
 
@@ -698,7 +698,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--accent-color);
+  color: var(--accent-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -710,4 +710,29 @@
 
 .text-btn.is-danger {
   color: var(--warn);
+}
+
+/* Windows karşıtlık temalarında zemin renkleri kaldırılır; çubuklar görünür kalsın */
+@media (forced-colors: active) {
+  .bar,
+  .switch,
+  .segment.is-active,
+  .chip.is-active,
+  .nav-btn.is-active {
+    border: 1px solid currentColor;
+  }
+
+  .bar-fill,
+  .switch::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .graph-line {
+    stroke: CanvasText;
+  }
+
+  .swatch {
+    forced-color-adjust: none;
+  }
 }

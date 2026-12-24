@@ -1,8 +1,9 @@
 /*
- * Renk temaları. Her tema RGB bileşenleri olarak üç renk tanımlar:
+ * Renk temaları. Her tema RGB bileşenleri olarak dört renk tanımlar:
  *   --tint   : widget arka planı (saydamlık --tint-alpha ile ayarlanır)
  *   --ink    : yazı rengi
- *   --accent : çubuklar ve seçili öğeler
+ *   --accent : çubuklar ve grafikler (zeminle en az 3:1 karşıtlık)
+ *   --accent-strong : renkli yazılar ve dolu düğmeler (en az 4,5:1)
  * Diğer tonlar (soluk yazı, çizgiler, kart zemini) main.css'te bunlardan türetilir.
  */
 
@@ -11,60 +12,71 @@
   --tint: 236 237 240;
   --ink: 30 33 38;
   --accent: 96 112 134;
+  --accent-strong: 92 107 128;
 }
 
 [data-theme="rose"] {
   --tint: 246 226 230;
   --ink: 66 36 46;
-  --accent: 206 116 142;
+  --accent: 188 106 130;
+  --accent-strong: 147 83 102;
 }
 
 [data-theme="lavender"] {
   --tint: 230 226 246;
   --ink: 44 36 70;
   --accent: 132 112 210;
+  --accent-strong: 105 89 167;
 }
 
 [data-theme="sky"] {
   --tint: 222 236 248;
   --ink: 26 46 68;
-  --accent: 78 138 206;
+  --accent: 77 136 203;
+  --accent-strong: 60 106 159;
 }
 
 [data-theme="mint"] {
   --tint: 220 242 234;
   --ink: 22 60 48;
-  --accent: 60 160 124;
+  --accent: 57 151 117;
+  --accent-strong: 44 118 92;
 }
 
 [data-theme="sage"] {
   --tint: 228 236 222;
   --ink: 40 54 36;
-  --accent: 112 142 94;
+  --accent: 111 141 94;
+  --accent-strong: 87 110 73;
 }
 
 [data-theme="lemon"] {
   --tint: 248 242 210;
   --ink: 62 54 18;
-  --accent: 184 152 40;
+  --accent: 164 135 36;
+  --accent-strong: 129 106 28;
 }
 
 [data-theme="peach"] {
   --tint: 250 232 218;
   --ink: 70 42 24;
-  --accent: 222 132 82;
+  --accent: 192 114 71;
+  --accent-strong: 150 89 55;
 }
 
 [data-theme="sand"] {
   --tint: 238 230 220;
   --ink: 56 46 36;
   --accent: 156 126 96;
+  --accent-strong: 122 98 75;
 }
 
 [data-theme="night"] {
   --tint: 34 38 46;
   --ink: 232 235 242;
   --accent: 140 170 230;
+  --accent-strong: 140 170 230;
+  --warn: rgb(232 124 124);
   --card-bg: rgb(255 255 255 / 0.06);
   --card-bg-hover: rgb(255 255 255 / 0.11);
   --panel-bg: rgb(30 34 42 / 0.97);
