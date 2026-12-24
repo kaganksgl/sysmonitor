@@ -4,11 +4,13 @@ import { MemoryMonitor } from "./components/MemoryMonitor";
 import { NetworkMonitor, primaryInterface } from "./components/NetworkMonitor";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { StatCard } from "./components/StatCard";
+import { locale, setLocale, t } from "./i18n";
 import { applyAppearance, saveSettings, type Settings } from "./services/settings";
 import {
   getAutostart,
   getLatestStats,
   onAutostartChanged,
+  onMonitorError,
   onStats,
   quitApp,
   setAutostart,
@@ -25,13 +27,7 @@ interface DetailPage {
   update(stats: SystemStats): void;
 }
 
-const NAV: { id: PageId; label: string }[] = [
-  { id: "overview", label: "Genel" },
-  { id: "cpu", label: "CPU" },
-  { id: "memory", label: "RAM" },
-  { id: "disk", label: "Disk" },
-  { id: "network", label: "Ağ" },
-];
+const PAGES: PageId[] = ["overview", "cpu", "memory", "disk", "network"];
 
 /** Uzun detay sayfaları (ör. 16 çekirdekli CPU listesi) bu yükseklikten sonra kaydırılır */
 const MAX_PAGE_HEIGHT = 300;
@@ -40,6 +36,12 @@ const MAX_PAGE_HEIGHT = 300;
 const SETTINGS_ANIMATION_MS = 230;
 
 const GEAR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>`;
+
+/** Arayüz baştan kurulurken (dil değişince) korunan görünüm */
+interface ViewState {
+  page: PageId;
+  settingsScroll: number | null;
+}
 
 export class App {
   private stats: SystemStats | null = null;
@@ -55,19 +57,25 @@ export class App {
   };
 
   private cards = {
-    cpu: new StatCard("CPU", () => this.navigate("cpu")),
-    memory: new StatCard("RAM", () => this.navigate("memory")),
-    disk: new StatCard("Disk", () => this.navigate("disk")),
-    network: new StatCard("Ağ", () => this.navigate("network"), { bar: false }),
+    cpu: new StatCard(t.nav.cpu, () => this.navigate("cpu")),
+    memory: new StatCard(t.nav.memory, () => this.navigate("memory")),
+    disk: new StatCard(t.nav.disk, () => this.navigate("disk")),
+    network: new StatCard(t.nav.network, () => this.navigate("network"), { bar: false }),
   };
 
-  private footerInfo = h("span", { class: "footer-info drag-area" });
+  private footerInfo = h("span", { class: "footer-info drag-area", attrs: { role: "status" } });
+  private settingsButton = h("button", {
+    class: "icon-btn",
+    attrs: { type: "button", title: t.settings, "aria-label": t.settings },
+  });
   private settingsPanel: SettingsPanel;
   private topbar!: HTMLElement;
+  private main!: HTMLElement;
   private bottombar!: HTMLElement;
   private windowHeight = 0;
   private fitQueued = false;
   private saveTimer: number | undefined;
+  private closed = new AbortController();
 
   constructor(
     private root: HTMLElement,
@@ -86,30 +94,52 @@ export class App {
     });
   }
 
-  async start(): Promise<void> {
+  async start(view?: ViewState): Promise<void> {
     applyAppearance(this.settings);
     this.render();
     this.applyLock(this.settings.positionLocked);
-    this.navigate("overview");
+    this.navigate(view?.page ?? "overview");
+    if (view && view.settingsScroll !== null) {
+      this.toggleSettings(true);
+      this.settingsPanel.scroll = view.settingsScroll;
+    }
 
     // Pencere görünmeden önce boyutlandırılır, böylece açılışta zıplama olmaz
     await this.fitWindow().catch(() => undefined);
-    await showWidget();
+    if (!view) await showWidget();
 
-    void onAutostartChanged((enabled) => this.settingsPanel.setAutostart(enabled));
+    this.listen(onAutostartChanged((enabled) => this.settingsPanel.setAutostart(enabled)));
+    this.listen(onStats((stats) => this.update(stats)));
+    this.listen(onMonitorError(() => setText(this.footerInfo, t.monitorError)));
     void getAutostart().then((enabled) => this.settingsPanel.setAutostart(enabled));
-
-    await onStats((stats) => this.update(stats));
     const latest = await getLatestStats();
     if (latest && !this.stats) this.update(latest);
   }
 
+  /** Dinleyiciyi arayüz yeniden kurulana kadar açık tutar. */
+  private listen(subscription: Promise<() => void>): void {
+    void subscription.then((stop) => {
+      if (this.closed.signal.aborted) stop();
+      else this.closed.signal.addEventListener("abort", stop);
+    });
+  }
+
+  /** Dil değişince bütün metinler yenilensin diye arayüzü baştan kurar. */
+  private rebuild(): void {
+    this.closed.abort();
+    const view = {
+      page: this.current,
+      settingsScroll: this.settingsPanel.isOpen ? this.settingsPanel.scroll : null,
+    };
+    void new App(this.root, this.settings).start(view);
+  }
+
   private render(): void {
-    const nav = h("nav", { class: "nav", attrs: { "aria-label": "Sayfalar" } });
-    for (const item of NAV) {
-      const button = h("button", { class: "nav-btn", text: item.label, attrs: { type: "button" } });
-      button.addEventListener("click", () => this.navigate(item.id));
-      this.navButtons.set(item.id, button);
+    const nav = h("nav", { class: "nav", attrs: { "aria-label": t.nav.label } });
+    for (const id of PAGES) {
+      const button = h("button", { class: "nav-btn", text: t.nav[id], attrs: { type: "button" } });
+      button.addEventListener("click", () => this.navigate(id));
+      this.navButtons.set(id, button);
       nav.append(button);
     }
 
@@ -122,31 +152,33 @@ export class App {
     this.pages.set("overview", overview);
     for (const [id, page] of Object.entries(this.details)) this.pages.set(id as PageId, page.el);
 
-    const settingsButton = h("button", {
-      class: "icon-btn",
-      attrs: { type: "button", title: "Ayarlar", "aria-label": "Ayarlar" },
-    });
-    settingsButton.innerHTML = GEAR_ICON;
-    settingsButton.addEventListener("click", () => this.toggleSettings(!this.settingsPanel.isOpen));
+    this.settingsButton.innerHTML = GEAR_ICON;
+    this.settingsButton.addEventListener("click", () => this.toggleSettings(true));
 
     // Sürüklenebilir alanlar "drag-area" sınıfıyla işaretlenir; kilit kapalıyken
     // applyLock() bunlara Tauri'nin data-tauri-drag-region özniteliğini ekler, açıkken kaldırır.
     const widget = h("div", { class: "widget" }, [
       (this.topbar = h("header", { class: "topbar drag-area" }, [
         nav,
-        h("span", { class: "grip drag-area", attrs: { title: "Sürükle" } }),
+        h("span", { class: "grip drag-area", attrs: { title: t.drag } }),
       ])),
-      h("main", { class: "pages" }, [...this.pages.values()]),
+      (this.main = h("main", { class: "pages" }, [...this.pages.values()])),
       (this.bottombar = h("footer", { class: "bottombar drag-area" }, [
         this.footerInfo,
-        settingsButton,
+        this.settingsButton,
       ])),
       this.settingsPanel.el,
     ]);
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") this.settingsPanel.isOpen ? this.toggleSettings(false) : this.navigate("overview");
-    });
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key !== "Escape") return;
+        if (this.settingsPanel.isOpen) this.toggleSettings(false);
+        else this.navigate("overview");
+      },
+      { signal: this.closed.signal },
+    );
 
     this.root.replaceChildren(widget);
   }
@@ -174,11 +206,14 @@ export class App {
   }
 
   private toggleSettings(open: boolean): void {
+    // Panel açıkken arkasında kalan düğmelere klavyeyle ulaşılamaz
+    for (const el of [this.topbar, this.main, this.bottombar]) el.inert = open;
     if (open) {
       this.settingsPanel.open();
       this.scheduleFit();
     } else {
       this.settingsPanel.close();
+      this.settingsButton.focus({ preventScroll: true });
       // Panel aşağı kayarken pencere küçülürse panel kesik görünür; animasyon bitince küçült
       window.setTimeout(() => this.scheduleFit(), SETTINGS_ANIMATION_MS);
     }
@@ -226,7 +261,7 @@ export class App {
   private updateOverview({ cpu, memory, disks, networks }: SystemStats): void {
     this.cards.cpu.update(
       formatPercent(cpu.global_usage),
-      `${formatFrequency(cpu.average_frequency)} ort.`,
+      t.average(formatFrequency(cpu.average_frequency)),
       cpu.global_usage,
     );
 
@@ -240,7 +275,7 @@ export class App {
     if (disk) {
       this.cards.disk.update(
         formatPercent(disk.usage),
-        `${disk.mount_point.replace(/\\$/, "")} · ${formatBytes(disk.available_space)} boş`,
+        `${disk.mount_point.replace(/\\$/, "")} · ${t.free(formatBytes(disk.available_space))}`,
         disk.usage,
       );
     }
@@ -254,7 +289,15 @@ export class App {
   /** Kaydırıcı sürüklenirken her adımda diske yazmamak için kısa süre bekler. */
   private scheduleSave(): void {
     window.clearTimeout(this.saveTimer);
-    this.saveTimer = window.setTimeout(() => void saveSettings(this.settings), 150);
+    this.saveTimer = window.setTimeout(() => void this.save(), 150);
+  }
+
+  private async save(): Promise<void> {
+    const applied = await saveSettings(this.settings);
+    if (applied.locale !== locale) {
+      setLocale(applied.locale);
+      this.rebuild();
+    }
   }
 
   private updateSettings(settings: Settings): void {

@@ -1,13 +1,13 @@
-import { THEMES } from "../services/themes";
-import { REFRESH_INTERVALS, TRANSPARENCY_MAX, type Settings } from "../services/settings";
+import { t } from "../i18n";
+import { REFRESH_INTERVALS, TRANSPARENCY_MAX, type LanguageSetting, type Settings } from "../services/settings";
+import { THEME_IDS, THEMES, type ThemeId } from "../services/themes";
 import type { BlurLevel } from "../types/system";
 import { h, setText } from "../utils/dom";
+import { formatPercent } from "../utils/format";
+import { RadioGroup, Toggle } from "./controls";
 
-const BLUR_OPTIONS: { value: BlurLevel; label: string }[] = [
-  { value: "off", label: "Kapalı" },
-  { value: "light", label: "Hafif" },
-  { value: "strong", label: "Yoğun" },
-];
+const BLUR_LEVELS: BlurLevel[] = ["off", "light", "strong"];
+const LANGUAGES: LanguageSetting[] = ["auto", "tr", "en"];
 
 interface Callbacks {
   onChange(settings: Settings): void;
@@ -20,79 +20,76 @@ interface Callbacks {
 export class SettingsPanel {
   readonly el: HTMLDivElement;
   private settings: Settings;
+  private body: HTMLDivElement;
+  private closeButton = h("button", { class: "text-btn", text: t.done, attrs: { type: "button" } });
+
   private transparencyValue = h("span", { class: "setting-value" });
-  private slider: HTMLInputElement;
-  private blurButtons = new Map<BlurLevel, HTMLButtonElement>();
-  private swatches = new Map<string, HTMLButtonElement>();
-  private autostart: HTMLInputElement;
-  private intervalButtons = new Map<number, HTMLButtonElement>();
-  private lock: HTMLInputElement;
+  private slider = h("input", {
+    class: "slider",
+    attrs: { type: "range", min: "0", max: String(TRANSPARENCY_MAX), step: "1", "aria-label": t.transparency },
+  });
+  private blur = new RadioGroup<BlurLevel>(
+    t.blur,
+    BLUR_LEVELS.map((value) => ({ value, label: t.blurLevels[value] })),
+    (blur) => this.change({ blur }),
+  );
+  private theme = new RadioGroup<ThemeId>(
+    t.theme,
+    THEME_IDS.map((value) => ({ value, label: t.themes[value] })),
+    (theme) => this.change({ theme }),
+    { group: "theme-grid", item: "swatch" },
+    (button, { value, label }) => {
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.style.setProperty("--swatch", THEMES[value]);
+    },
+  );
+  private interval = new RadioGroup<number>(
+    t.refreshRate,
+    REFRESH_INTERVALS.map((value) => ({ value, label: t.seconds(value / 1000) })),
+    (refreshInterval) => this.change({ refreshInterval }),
+  );
+  private language = new RadioGroup<LanguageSetting>(
+    t.language,
+    LANGUAGES.map((value) => ({ value, label: t.languages[value] })),
+    (language) => this.change({ language }),
+  );
+  private lock = new Toggle(t.lockPosition, (positionLocked) => this.change({ positionLocked }));
+  private autostart: Toggle;
 
-  constructor(initial: Settings, private callbacks: Callbacks) {
+  constructor(
+    initial: Settings,
+    private callbacks: Callbacks,
+  ) {
     this.settings = { ...initial };
-
-    this.slider = h("input", {
-      class: "slider",
-      attrs: { type: "range", min: "0", max: String(TRANSPARENCY_MAX), step: "1", "aria-label": "Saydamlık" },
-    });
     this.slider.addEventListener("input", () => this.change({ transparency: Number(this.slider.value) }));
-
-    const blurGroup = h("div", { class: "segmented", attrs: { role: "radiogroup", "aria-label": "Blur" } });
-    for (const option of BLUR_OPTIONS) {
-      const button = h("button", { class: "segment", text: option.label, attrs: { type: "button", role: "radio" } });
-      button.addEventListener("click", () => this.change({ blur: option.value }));
-      this.blurButtons.set(option.value, button);
-      blurGroup.append(button);
-    }
-
-    const themeGrid = h("div", { class: "theme-grid" });
-    for (const theme of THEMES) {
-      const swatch = h("button", {
-        class: "swatch",
-        attrs: { type: "button", title: theme.name, "aria-label": `${theme.name} teması` },
-      });
-      swatch.style.setProperty("--swatch", theme.swatch);
-      swatch.addEventListener("click", () => this.change({ theme: theme.id }));
-      this.swatches.set(theme.id, swatch);
-      themeGrid.append(swatch);
-    }
-
-    const intervalGroup = h("div", { class: "segmented", attrs: { role: "radiogroup", "aria-label": "Yenileme sıklığı" } });
-    for (const ms of REFRESH_INTERVALS) {
-      const button = h("button", { class: "segment", text: `${ms / 1000} sn`, attrs: { type: "button", role: "radio" } });
-      button.addEventListener("click", () => this.change({ refreshInterval: ms }));
-      this.intervalButtons.set(ms, button);
-      intervalGroup.append(button);
-    }
-
-    this.lock = h("input", { class: "switch", attrs: { type: "checkbox", role: "switch" } });
-    this.lock.addEventListener("change", () => this.change({ positionLocked: this.lock.checked }));
-
-    this.autostart = h("input", { class: "switch", attrs: { type: "checkbox", role: "switch" } });
-    this.autostart.addEventListener("change", () => callbacks.onAutostartChange(this.autostart.checked));
-
-    const closeButton = h("button", { class: "text-btn", text: "Bitti", attrs: { type: "button" } });
-    closeButton.addEventListener("click", () => callbacks.onClose());
-    const quitButton = h("button", { class: "text-btn is-danger", text: "Widget'ı kapat", attrs: { type: "button" } });
+    this.autostart = new Toggle(t.autostart, (enabled) => callbacks.onAutostartChange(enabled));
+    this.closeButton.addEventListener("click", () => callbacks.onClose());
+    const quitButton = h("button", { class: "text-btn is-danger", text: t.quit, attrs: { type: "button" } });
     quitButton.addEventListener("click", () => callbacks.onQuit());
 
-    this.el = h("div", { class: "settings", attrs: { role: "dialog", "aria-label": "Ayarlar" } }, [
-      h("div", { class: "settings-head" }, [h("h2", { class: "settings-title", text: "Ayarlar" }), closeButton]),
+    this.body = h("div", { class: "settings-body" }, [
       h("div", { class: "setting" }, [
-        h("div", { class: "setting-line" }, [h("span", { class: "setting-label", text: "Saydamlık" }), this.transparencyValue]),
+        h("div", { class: "setting-line" }, [
+          h("span", { class: "setting-label", text: t.transparency }),
+          this.transparencyValue,
+        ]),
         this.slider,
       ]),
-      h("div", { class: "setting" }, [h("span", { class: "setting-label", text: "Blur" }), blurGroup]),
-      h("div", { class: "setting" }, [h("span", { class: "setting-label", text: "Renk teması" }), themeGrid]),
-      h("div", { class: "setting" }, [h("span", { class: "setting-label", text: "Yenileme sıklığı" }), intervalGroup]),
-      h("label", { class: "setting setting-line setting-toggle" }, [
-        h("span", { class: "setting-label", text: "Konumu kilitle" }),
-        this.lock,
+      setting(t.blur, this.blur.el),
+      setting(t.theme, this.theme.el),
+      setting(t.refreshRate, this.interval.el),
+      setting(t.language, this.language.el),
+      this.lock.el,
+      this.autostart.el,
+    ]);
+
+    this.el = h("div", { class: "settings", attrs: { role: "dialog", "aria-label": t.settings } }, [
+      h("div", { class: "settings-head" }, [
+        h("h2", { class: "settings-title", text: t.settings }),
+        this.closeButton,
       ]),
-      h("label", { class: "setting setting-line setting-toggle" }, [
-        h("span", { class: "setting-label", text: "Windows ile başlat" }),
-        this.autostart,
-      ]),
+      this.body,
       h("div", { class: "settings-foot" }, [quitButton]),
     ]);
 
@@ -101,19 +98,29 @@ export class SettingsPanel {
 
   open(): void {
     this.el.classList.add("is-open");
+    this.closeButton.focus({ preventScroll: true });
   }
 
   close(): void {
     this.el.classList.remove("is-open");
   }
 
-  /** Otomatik başlatmanın gerçek durumunu gösterir (Rust'tan ya da tepsi menüsünden gelir). */
-  setAutostart(enabled: boolean): void {
-    this.autostart.checked = enabled;
-  }
-
   get isOpen(): boolean {
     return this.el.classList.contains("is-open");
+  }
+
+  /** Dil değişip panel baştan kurulduğunda kaydırma yeri korunur. */
+  get scroll(): number {
+    return this.body.scrollTop;
+  }
+
+  set scroll(top: number) {
+    this.body.scrollTop = top;
+  }
+
+  /** Otomatik başlatmanın gerçek durumunu gösterir (Rust'tan ya da tepsi menüsünden gelir). */
+  setAutostart(enabled: boolean): void {
+    this.autostart.set(enabled);
   }
 
   private change(patch: Partial<Settings>): void {
@@ -123,18 +130,17 @@ export class SettingsPanel {
   }
 
   private render(): void {
-    const { transparency, blur, theme, refreshInterval, positionLocked } = this.settings;
-    this.slider.value = String(transparency);
-    setText(this.transparencyValue, `%${transparency}`);
-    for (const [value, button] of this.blurButtons) {
-      button.classList.toggle("is-active", value === blur);
-      button.setAttribute("aria-checked", String(value === blur));
-    }
-    for (const [id, swatch] of this.swatches) swatch.classList.toggle("is-active", id === theme);
-    for (const [ms, button] of this.intervalButtons) {
-      button.classList.toggle("is-active", ms === refreshInterval);
-      button.setAttribute("aria-checked", String(ms === refreshInterval));
-    }
-    this.lock.checked = positionLocked;
+    const { settings: s } = this;
+    this.slider.value = String(s.transparency);
+    setText(this.transparencyValue, formatPercent(s.transparency));
+    this.blur.set(s.blur);
+    this.theme.set(s.theme);
+    this.interval.set(s.refreshInterval);
+    this.language.set(s.language);
+    this.lock.set(s.positionLocked);
   }
+}
+
+function setting(label: string, control: HTMLElement): HTMLDivElement {
+  return h("div", { class: "setting" }, [h("span", { class: "setting-label", text: label }), control]);
 }

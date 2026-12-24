@@ -1,7 +1,7 @@
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::utils::window_effects::BlurLevel;
+use crate::utils::{locale::Language, window_effects::BlurLevel};
 
 /// Arayüzdeki tema kimlikleri (src/services/themes.ts ile aynı olmalı)
 const THEMES: [&str; 10] = [
@@ -25,6 +25,7 @@ pub struct Settings {
     pub refresh_interval: u64,
     /// Açıkken widget sürüklenemez
     pub position_locked: bool,
+    pub language: Language,
 }
 
 impl Default for Settings {
@@ -35,6 +36,7 @@ impl Default for Settings {
             blur: BlurLevel::Strong,
             refresh_interval: 1_000,
             position_locked: false,
+            language: Language::Auto,
         }
     }
 }
@@ -63,6 +65,7 @@ impl Settings {
             position_locked: value["positionLocked"]
                 .as_bool()
                 .unwrap_or(default.position_locked),
+            language: read(&value["language"]).unwrap_or(default.language),
         }
     }
 }
@@ -84,6 +87,7 @@ mod tests {
             blur: BlurLevel::Light,
             refresh_interval: 5_000,
             position_locked: true,
+            language: Language::En,
         };
         let json = serde_json::to_value(&settings).unwrap();
         assert_eq!(Settings::from_json(&json), settings);

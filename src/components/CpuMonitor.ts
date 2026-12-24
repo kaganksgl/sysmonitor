@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { CoreStats, SystemStats } from "../types/system";
 import { h, setText, syncList } from "../utils/dom";
 import { formatFrequency, formatPercent } from "../utils/format";
@@ -28,25 +29,25 @@ class CoreRow {
 /** CPU detay sayfası */
 export class CpuMonitor {
   readonly el: HTMLElement;
-  private brand = new KeyValue("Marka");
-  private vendor = new KeyValue("Üretici");
-  private arch = new KeyValue("Mimari");
-  private coreCount = new KeyValue("Çekirdek");
+  private brand = new KeyValue(t.brand);
+  private vendor = new KeyValue(t.vendor);
+  private arch = new KeyValue(t.architecture);
+  private coreCount = new KeyValue(t.coreCount);
   private usageValue = h("span", { class: "big-value", text: "–" });
   private usageBar = new ProgressBar();
-  private avgFreq = new KeyValue("Ortalama frekans");
+  private avgFreq = new KeyValue(t.averageFrequency);
   private coreList = h("div", { class: "core-list" });
   private coreRows = new Map<string, CoreRow>();
 
   constructor() {
     this.el = h("section", { class: "page-body" }, [
       h("div", { class: "panel" }, [
-        h("div", { class: "big-line" }, [h("span", { class: "big-label", text: "Genel kullanım" }), this.usageValue]),
+        h("div", { class: "big-line" }, [h("span", { class: "big-label", text: t.usage }), this.usageValue]),
         this.usageBar.el,
         this.avgFreq.el,
       ]),
       h("div", { class: "panel" }, [this.brand.el, this.vendor.el, this.arch.el, this.coreCount.el]),
-      sectionTitle("Çekirdekler"),
+      sectionTitle(t.cores),
       this.coreList,
     ]);
   }
@@ -56,7 +57,7 @@ export class CpuMonitor {
     this.brand.set(info.brand.trim());
     this.vendor.set(info.vendor_id);
     this.arch.set(info.architecture);
-    this.coreCount.set(`${info.core_count} mantıksal`);
+    this.coreCount.set(t.logicalCores(info.core_count));
 
     setText(this.usageValue, formatPercent(cpu.global_usage, 1));
     this.usageBar.set(cpu.global_usage);

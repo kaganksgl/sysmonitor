@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { DiskStats, SystemStats } from "../types/system";
 import { h, setText, syncList } from "../utils/dom";
 import { formatBytes, formatPercent, formatSpeed } from "../utils/format";
@@ -8,12 +9,12 @@ class DiskPanel {
   private title = h("span", { class: "big-label" });
   private value = h("span", { class: "big-value" });
   private bar = new ProgressBar();
-  private fs = new KeyValue("Dosya sistemi");
-  private total = new KeyValue("Toplam");
-  private used = new KeyValue("Kullanılan");
-  private free = new KeyValue("Boş");
-  private read = new KeyValue("Okuma");
-  private write = new KeyValue("Yazma");
+  private fs = new KeyValue(t.fileSystem);
+  private total = new KeyValue(t.total);
+  private used = new KeyValue(t.used);
+  private free = new KeyValue(t.freeSpace);
+  private read = new KeyValue(t.read);
+  private write = new KeyValue(t.write);
 
   constructor() {
     this.el = h("div", { class: "panel" }, [
@@ -29,7 +30,7 @@ class DiskPanel {
   }
 
   update(d: DiskStats): void {
-    setText(this.title, `${d.name} (${d.mount_point.replace(/\\$/, "")})`);
+    setText(this.title, `${d.name || t.localDisk} (${d.mount_point.replace(/\\$/, "")})`);
     setText(this.value, formatPercent(d.usage, 1));
     this.bar.set(d.usage);
     this.fs.set(d.file_system);

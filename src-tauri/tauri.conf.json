@@ -54,8 +54,8 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": [
-          "Turkish",
-          "English"
+          "English",
+          "Turkish"
         ],
         "displayLanguageSelector": false
       }

@@ -1,16 +1,8 @@
-import type { InterfaceStats, InterfaceType, SystemStats } from "../types/system";
+import { t } from "../i18n";
+import type { InterfaceStats, SystemStats } from "../types/system";
 import { h, setText, syncList } from "../utils/dom";
 import { formatBytes, formatSpeed } from "../utils/format";
 import { KeyValue } from "./parts";
-
-const TYPE_NAMES: Record<InterfaceType, string> = {
-  Wireless: "Kablosuz",
-  Wired: "Kablolu",
-  Virtual: "Sanal",
-  Loopback: "Loopback",
-  Bluetooth: "Bluetooth",
-  Unknown: "Bilinmiyor",
-};
 
 class InterfacePanel {
   readonly el: HTMLDivElement;
@@ -18,15 +10,15 @@ class InterfacePanel {
   private type = h("span", { class: "tag" });
   private down = h("span", { class: "speed-value" });
   private up = h("span", { class: "speed-value" });
-  private received = new KeyValue("Toplam alınan");
-  private sent = new KeyValue("Toplam gönderilen");
+  private received = new KeyValue(t.received);
+  private sent = new KeyValue(t.sent);
 
   constructor() {
     this.el = h("div", { class: "panel" }, [
       h("div", { class: "big-line" }, [this.title, this.type]),
       h("div", { class: "speed-pair" }, [
-        h("div", { class: "speed" }, [h("span", { class: "speed-label", text: "↓ İndirme" }), this.down]),
-        h("div", { class: "speed" }, [h("span", { class: "speed-label", text: "↑ Yükleme" }), this.up]),
+        h("div", { class: "speed" }, [h("span", { class: "speed-label", text: `↓ ${t.download}` }), this.down]),
+        h("div", { class: "speed" }, [h("span", { class: "speed-label", text: `↑ ${t.upload}` }), this.up]),
       ]),
       this.received.el,
       this.sent.el,
@@ -35,7 +27,7 @@ class InterfacePanel {
 
   update(n: InterfaceStats): void {
     setText(this.title, n.name);
-    setText(this.type, TYPE_NAMES[n.interface_type] ?? n.interface_type);
+    setText(this.type, t.interfaceTypes[n.interface_type]);
     setText(this.down, formatSpeed(n.download_speed));
     setText(this.up, formatSpeed(n.upload_speed));
     this.received.set(formatBytes(n.total_received, 2));

@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { h, setText } from "../utils/dom";
 import { ProgressBar } from "./parts";
 
@@ -16,7 +17,7 @@ export class StatCard {
     this.sub = h("span", { class: "card-sub", text: "" });
     this.bar = options.bar === false ? null : new ProgressBar("card-bar");
 
-    this.el = h("button", { class: "card", attrs: { type: "button", title: `${label} ayrıntıları` } }, [
+    this.el = h("button", { class: "card", attrs: { type: "button", title: t.cardHint(label) } }, [
       h("span", { class: "card-head" }, [h("span", { class: "card-label", text: label }), this.value]),
       // Çubuğu olmayan kartta aynı boşluk bırakılır, alt satırlar hizalı kalsın
       this.bar ? this.bar.el : h("span", { class: "bar card-bar is-placeholder" }),

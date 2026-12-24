@@ -105,15 +105,25 @@ button {
 }
 
 /* İnce kaydırma çubuğu */
-.pages > *::-webkit-scrollbar {
+:is(.pages > *, .settings-body)::-webkit-scrollbar {
   width: 6px;
 }
 
-.pages > *::-webkit-scrollbar-thumb {
+:is(.pages > *, .settings-body)::-webkit-scrollbar-thumb {
   background: rgb(var(--ink) / 0.18);
   border-radius: 3px;
 }
 
-.pages > *::-webkit-scrollbar-track {
+:is(.pages > *, .settings-body)::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* Windows'ta "Animasyon efektleri" kapalıysa */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
 }

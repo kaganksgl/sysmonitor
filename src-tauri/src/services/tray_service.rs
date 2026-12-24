@@ -10,27 +10,39 @@ use tauri::{
 };
 use tauri_plugin_autostart::ManagerExt;
 
-use crate::services::window_service;
+use crate::{services::window_service, utils::locale::Locale};
 
 /// Otomatik başlatma tepsiden değiştiğinde ayarlar panelini günceller.
 pub const AUTOSTART_EVENT: &str = "autostart-changed";
 
-/// Tepsi menüsündeki "Windows ile başlat" öğesi. Ayarlar panelinden yapılan
-/// değişiklikte işaretini güncellemek için saklanır.
-struct AutostartMenuItem(CheckMenuItem<Wry>);
+/// Tepsi menüsünün öğeleri. Dil ya da otomatik başlatma ayarlar panelinden
+/// değiştirildiğinde güncellenmeleri için saklanır.
+struct TrayMenu {
+    toggle: MenuItem<Wry>,
+    reset: MenuItem<Wry>,
+    autostart: CheckMenuItem<Wry>,
+    quit: MenuItem<Wry>,
+}
 
-pub fn create(app: &AppHandle) -> tauri::Result<()> {
-    let toggle = MenuItem::with_id(app, "toggle", "Göster / Gizle", true, None::<&str>)?;
-    let reset = MenuItem::with_id(app, "reset_position", "Konumu sıfırla", true, None::<&str>)?;
+pub fn create(app: &AppHandle, locale: Locale) -> tauri::Result<()> {
+    let texts = locale.texts();
+    let toggle = MenuItem::with_id(app, "toggle", texts.toggle, true, None::<&str>)?;
+    let reset = MenuItem::with_id(
+        app,
+        "reset_position",
+        texts.reset_position,
+        true,
+        None::<&str>,
+    )?;
     let autostart = CheckMenuItem::with_id(
         app,
         "autostart",
-        "Windows ile başlat",
+        texts.autostart,
         true,
         is_autostart_enabled(app),
         None::<&str>,
     )?;
-    let quit = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", texts.quit, true, None::<&str>)?;
 
     let menu = Menu::with_items(
         app,
@@ -43,7 +55,12 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             &quit,
         ],
     )?;
-    app.manage(AutostartMenuItem(autostart));
+    app.manage(TrayMenu {
+        toggle,
+        reset,
+        autostart,
+        quit,
+    });
 
     let mut tray = TrayIconBuilder::with_id("main")
         .tooltip("sysmonitor")
@@ -59,11 +76,11 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             "autostart" => {
                 // Menü öğesinin işareti tıklanınca kendiliğinden değişir; yeni durumu uygula
                 let wanted = app
-                    .try_state::<AutostartMenuItem>()
-                    .and_then(|item| item.0.is_checked().ok())
+                    .try_state::<TrayMenu>()
+                    .and_then(|menu| menu.autostart.is_checked().ok())
                     .unwrap_or(false);
                 if let Err(err) = set_autostart(app, wanted) {
-                    eprintln!("otomatik başlatma değiştirilemedi: {err}");
+                    log::error!("otomatik başlatma değiştirilemedi: {err}");
                 }
             }
             "quit" => app.exit(0),
@@ -85,6 +102,16 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     }
     tray.build(app)?;
     Ok(())
+}
+
+pub fn set_locale(app: &AppHandle, locale: Locale) {
+    let texts = locale.texts();
+    if let Some(menu) = app.try_state::<TrayMenu>() {
+        let _ = menu.toggle.set_text(texts.toggle);
+        let _ = menu.reset.set_text(texts.reset_position);
+        let _ = menu.autostart.set_text(texts.autostart);
+        let _ = menu.quit.set_text(texts.quit);
+    }
 }
 
 pub fn show_window(app: &AppHandle) {
@@ -121,8 +148,8 @@ pub fn set_autostart(app: &AppHandle, enabled: bool) -> Result<bool, String> {
     };
 
     let actual = is_autostart_enabled(app);
-    if let Some(item) = app.try_state::<AutostartMenuItem>() {
-        let _ = item.0.set_checked(actual);
+    if let Some(menu) = app.try_state::<TrayMenu>() {
+        let _ = menu.autostart.set_checked(actual);
     }
     let _ = app.emit(AUTOSTART_EVENT, actual);
 

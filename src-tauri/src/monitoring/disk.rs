@@ -7,7 +7,7 @@ use super::percent;
 /// Bir diskin tek bir yenilemedeki ölçümü. Miktarlar bayt, hızlar bayt/saniye cinsindendir.
 #[derive(Debug, Clone, Serialize)]
 pub struct DiskStats {
-    /// Sürücü etiketi; etiket yoksa "Local Disk"
+    /// Sürücü etiketi; etiket yoksa boş
     pub name: String,
     /// Bağlama noktası (C:\ gibi)
     pub mount_point: String,
@@ -50,16 +50,8 @@ impl DiskMonitor {
                 let used = total.saturating_sub(available);
                 let io = disk.usage();
 
-                // Windows'ta name() sürücü etiketidir; etiket yoksa boş gelir
-                let name = disk.name().to_string_lossy();
-                let name = if name.is_empty() {
-                    "Local Disk".to_string()
-                } else {
-                    name.into_owned()
-                };
-
                 DiskStats {
-                    name,
+                    name: disk.name().to_string_lossy().into_owned(),
                     mount_point: disk.mount_point().display().to_string(),
                     file_system: disk.file_system().to_string_lossy().into_owned(),
                     total_space: total,

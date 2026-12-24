@@ -8,7 +8,7 @@ use std::{
     ptr,
     sync::{
         Mutex, OnceLock,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicIsize, Ordering},
     },
     thread,
     time::Duration,
@@ -20,10 +20,10 @@ use windows_sys::Win32::{
     UI::{
         Shell::{DefSubclassProc, SetWindowSubclass},
         WindowsAndMessaging::{
-            GWL_EXSTYLE, SPI_SETWORKAREA, STYLESTRUCT, SWP_NOACTIVATE, SWP_NOZORDER, SetWindowPos,
-            WINDOWPOS, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE,
-            WM_SETTINGCHANGE, WM_STYLECHANGING, WM_WINDOWPOSCHANGING, WS_EX_APPWINDOW,
-            WS_EX_TOOLWINDOW,
+            GWL_EXSTYLE, IsWindowVisible, SPI_SETWORKAREA, STYLESTRUCT, SWP_NOACTIVATE,
+            SWP_NOZORDER, SetWindowPos, WINDOWPOS, WM_DISPLAYCHANGE, WM_DPICHANGED,
+            WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE, WM_SETTINGCHANGE, WM_STYLECHANGING,
+            WM_WINDOWPOSCHANGING, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
         },
     },
 };
@@ -55,6 +55,8 @@ impl Default for ContentHeight {
     }
 }
 
+/// Pencere tanıtıcısı; başka iş parçacıkları ana iş parçacığını beklemeden sorgulayabilsin diye saklanır
+static WIDGET: AtomicIsize = AtomicIsize::new(0);
 static APP: OnceLock<AppHandle> = OnceLock::new();
 static DRAGGING: AtomicBool = AtomicBool::new(false);
 static DRAG_START: Mutex<Option<(i32, i32)>> = Mutex::new(None);
@@ -73,6 +75,7 @@ pub fn init(app: &AppHandle) -> tauri::Result<()> {
     let window = WebviewWindowBuilder::from_config(app, config)?.build()?;
 
     let hwnd = window.hwnd()?.0;
+    WIDGET.store(hwnd as isize, Ordering::Relaxed);
     unsafe { SetWindowSubclass(hwnd, Some(window_proc), 1, 0) };
     hide_from_alt_tab(hwnd);
     window_effects::round_corners(&window)
@@ -80,6 +83,14 @@ pub fn init(app: &AppHandle) -> tauri::Result<()> {
 
 pub fn main_window(app: &AppHandle) -> Option<WebviewWindow> {
     app.get_webview_window(WINDOW_LABEL)
+}
+
+pub(super) fn handle() -> HWND {
+    WIDGET.load(Ordering::Relaxed) as HWND
+}
+
+pub fn is_visible() -> bool {
+    unsafe { IsWindowVisible(handle()) != 0 }
 }
 
 /// İçeriğin yüksekliği değişince pencereyi buna uydurur.
@@ -107,7 +118,7 @@ fn apply(app: &AppHandle) {
             return;
         }
         if let Err(err) = try_apply(&app) {
-            eprintln!("pencere yerleştirilemedi: {err}");
+            log::error!("pencere yerleştirilemedi: {err}");
         }
     });
 }
@@ -164,7 +175,7 @@ fn work_areas(window: &WebviewWindow) -> tauri::Result<Vec<WorkArea>> {
 
 fn save_position(app: &AppHandle, position: Option<(i32, i32)>) {
     if let Err(err) = app.state::<SettingsStore>().set_position(position) {
-        eprintln!("konum kaydedilemedi: {err}");
+        log::error!("konum kaydedilemedi: {err}");
     }
 }
 

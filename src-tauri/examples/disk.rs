@@ -18,7 +18,12 @@ fn main() {
         print!("\x1B[2J\x1B[H");
 
         for disk in &disks {
-            println!("Disk Name:       {}", disk.name);
+            let name = if disk.name.is_empty() {
+                "Local Disk"
+            } else {
+                &disk.name
+            };
+            println!("Disk Name:       {name}");
             println!("Mount Point:     {}", disk.mount_point);
             println!("File System:     {}", disk.file_system);
             println!("Total Capacity:  {:>10.2} GB", disk.total_space as f64 / GB);

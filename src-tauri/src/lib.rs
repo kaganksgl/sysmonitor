@@ -17,7 +17,8 @@ use services::{
     window_service::{self, ContentHeight},
 };
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
+const MAX_LOG_BYTES: u128 = 512 * 1024;
+
 pub fn run() {
     tauri::Builder::default()
         // İkinci kez açılmaya çalışılırsa yeni kopya başlamaz, mevcut widget gösterilir.
@@ -25,6 +26,13 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             tray_service::show_window(app);
         }))
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(log::LevelFilter::Info)
+                .max_file_size(MAX_LOG_BYTES)
+                .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepOne)
+                .build(),
+        )
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
@@ -43,6 +51,9 @@ pub fn run() {
             commands::app::quit_app,
         ])
         .setup(|app| {
+            log_panics();
+            log::info!("sysmonitor {} başladı", app.package_info().version);
+
             let store = SettingsStore::load(app.path().app_config_dir()?.join("settings.json"));
             let settings = store.settings();
             app.state::<RefreshInterval>()
@@ -50,15 +61,25 @@ pub fn run() {
             app.manage(store);
 
             window_service::init(app.handle())?;
-            desktop_service::init(app.handle());
+            desktop_service::init();
             if let Err(err) = commands::settings::apply_blur(app.handle(), &settings) {
-                eprintln!("{err}");
+                log::error!("{err}");
             }
 
-            tray_service::create(app.handle())?;
+            tray_service::create(app.handle(), settings.language.locale())?;
             monitoring_service::start(app.handle().clone());
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+/// Yayın sürümünde konsol yoktur; çökme nedeni günlük dosyasına yazılır.
+fn log_panics() {
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        log::error!("{info}");
+        log::logger().flush();
+        default_hook(info);
+    }));
 }

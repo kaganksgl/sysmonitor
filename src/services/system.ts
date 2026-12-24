@@ -16,6 +16,11 @@ export function onStats(callback: (stats: SystemStats) => void): Promise<Unliste
   return listen<SystemStats>(STATS_EVENT, (event) => callback(event.payload));
 }
 
+/** Ölçüm başlatılamadığında çağrılır; Rust birkaç saniyede bir yeniden dener. */
+export function onMonitorError(callback: () => void): Promise<UnlistenFn> {
+  return listen("monitor-error", () => callback());
+}
+
 /** Widget Windows açılışında başlıyor mu? */
 export function getAutostart(): Promise<boolean> {
   return invoke<boolean>("get_autostart");

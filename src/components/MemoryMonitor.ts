@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { SystemStats } from "../types/system";
 import { h, setText } from "../utils/dom";
 import { formatBytes, formatPercent } from "../utils/format";
@@ -29,8 +30,8 @@ class UsagePanel {
 /** RAM ve swap detay sayfası */
 export class MemoryMonitor {
   readonly el: HTMLElement;
-  private ram = new UsagePanel("RAM", ["Toplam", "Kullanılan", "Kullanılabilir"]);
-  private swap = new UsagePanel("Swap", ["Toplam", "Kullanılan", "Boş"]);
+  private ram = new UsagePanel(t.nav.memory, [t.total, t.used, t.available]);
+  private swap = new UsagePanel(t.swap, [t.total, t.used, t.freeSpace]);
 
   constructor() {
     this.el = h("section", { class: "page-body" }, [this.ram.el, this.swap.el]);

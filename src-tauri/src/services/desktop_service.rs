@@ -14,7 +14,6 @@ use std::{
     time::Duration,
 };
 
-use tauri::AppHandle;
 use windows_sys::{
     Win32::{
         Foundation::HWND,
@@ -45,13 +44,12 @@ const IDLE_CHECK: Duration = Duration::from_millis(700);
 static FOREGROUND_CHANGED: OnceLock<Sender<()>> = OnceLock::new();
 
 /// Ana iş parçacığında çağrılmalıdır: olaylar onun mesaj döngüsünden gelir.
-pub fn init(app: &AppHandle) {
+pub fn init() {
     let (sender, receiver) = channel();
     if FOREGROUND_CHANGED.set(sender).is_err() {
         return;
     }
-    let app = app.clone();
-    thread::spawn(move || watch(&app, &receiver));
+    thread::spawn(move || watch(&receiver));
 
     unsafe {
         SetWinEventHook(
@@ -80,7 +78,7 @@ unsafe extern "system" fn on_foreground_changed(
     }
 }
 
-fn watch(app: &AppHandle, events: &Receiver<()>) {
+fn watch(events: &Receiver<()>) {
     loop {
         match events.recv_timeout(IDLE_CHECK) {
             Ok(()) => {
@@ -88,20 +86,17 @@ fn watch(app: &AppHandle, events: &Receiver<()>) {
                     thread::sleep(delay);
                     // Beklerken gelen olaylar bu denetimle zaten karşılanır
                     while events.try_recv().is_ok() {}
-                    keep_above_desktop(app);
+                    keep_above_desktop();
                 }
             }
-            Err(RecvTimeoutError::Timeout) => keep_above_desktop(app),
+            Err(RecvTimeoutError::Timeout) => keep_above_desktop(),
             Err(RecvTimeoutError::Disconnected) => return,
         }
     }
 }
 
-fn keep_above_desktop(app: &AppHandle) {
-    let Some(Ok(widget)) = window_service::main_window(app).map(|window| window.hwnd()) else {
-        return;
-    };
-    let widget = widget.0;
+fn keep_above_desktop() {
+    let widget = window_service::handle();
     let Some(desktop) = desktop_window() else {
         return;
     };

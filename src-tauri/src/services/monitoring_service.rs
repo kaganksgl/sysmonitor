@@ -17,15 +17,21 @@ use crate::{
         memory::MemoryMonitor,
         network::NetworkMonitor,
     },
+    services::window_service,
 };
 
 /// Frontend'in dinlediği olayın adı.
 pub const STATS_EVENT: &str = "system-stats";
+/// Ölçüm başlatılamadığında gönderilir.
+pub const ERROR_EVENT: &str = "monitor-error";
 
 const DEFAULT_INTERVAL_MS: u64 = 1_000;
 
 /// Bekleme bu adımlarla yapılır; aralık değiştirilince en geç bu kadar sürede uygulanır.
 const SLEEP_STEP: Duration = Duration::from_millis(100);
+
+/// Başarısız bir başlangıçtan sonra yeniden denemeden önceki bekleme
+const RETRY_DELAY: Duration = Duration::from_secs(5);
 
 /// Ölçümler arası süre (milisaniye). Ayarlar panelinden değiştirilebilir.
 pub struct RefreshInterval(pub AtomicU64);
@@ -84,21 +90,20 @@ impl MonitoringService {
 }
 
 /// Arka planda `RefreshInterval` aralıklarla ölçüm alıp `STATS_EVENT` olayıyla
-/// frontend'e gönderen iş parçacığını başlatır.
+/// frontend'e gönderen iş parçacığını başlatır. Widget gizliyken ölçüm yapılmaz.
 pub fn start(app: AppHandle) {
     thread::spawn(move || {
-        let mut service = match MonitoringService::new() {
-            Ok(service) => service,
-            Err(err) => {
-                eprintln!("sistem izleme başlatılamadı: {err}");
-                return;
-            }
-        };
-
+        let mut service = create_service(&app);
         loop {
+            if !window_service::is_visible() {
+                wait_until_visible();
+                // Gizli geçen süre hız hesabına karışmasın diye yeni bir başlangıç ölçümü alınır
+                service.snapshot();
+                thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
+            }
+
             let started = Instant::now();
             let stats = service.snapshot();
-
             if let Ok(mut slot) = app.state::<LatestStats>().0.lock() {
                 *slot = Some(stats.clone());
             }
@@ -110,14 +115,31 @@ pub fn start(app: AppHandle) {
     });
 }
 
+/// Ölçüm başlatılamazsa arayüze haber verip bir süre sonra yeniden dener.
+fn create_service(app: &AppHandle) -> MonitoringService {
+    loop {
+        match MonitoringService::new() {
+            Ok(service) => return service,
+            Err(err) => {
+                log::error!("sistem izleme başlatılamadı: {err}");
+                let _ = app.emit(ERROR_EVENT, ());
+                thread::sleep(RETRY_DELAY);
+            }
+        }
+    }
+}
+
+fn wait_until_visible() {
+    while !window_service::is_visible() {
+        thread::sleep(SLEEP_STEP);
+    }
+}
+
 /// Bir sonraki ölçüme kadar bekler. Aralık bekleme sırasında kısaltılırsa
 /// (ör. 5 sn → 1 sn) hemen uyulur.
 fn wait_for_next_refresh(app: &AppHandle, started: Instant) {
     loop {
-        let interval = app
-            .try_state::<RefreshInterval>()
-            .map(|state| state.get())
-            .unwrap_or(Duration::from_millis(DEFAULT_INTERVAL_MS));
+        let interval = app.state::<RefreshInterval>().get();
         let elapsed = started.elapsed();
         if elapsed >= interval {
             return;
