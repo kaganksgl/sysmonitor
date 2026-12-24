@@ -56,7 +56,9 @@ export class SettingsPanel {
     (button, { value, label }) => {
       button.title = label;
       button.setAttribute("aria-label", label);
-      button.style.setProperty("--swatch", THEMES[value]);
+      const [base, accent] = THEMES[value];
+      button.style.setProperty("--swatch", base);
+      button.style.setProperty("--swatch-accent", accent);
     },
   );
   private cards = new CheckGroup<CardId>(

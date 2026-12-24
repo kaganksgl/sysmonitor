@@ -4,22 +4,25 @@
   --tint-alpha: 0.82;
 
   --text: rgb(var(--ink));
-  --text-muted: rgb(var(--ink) / 0.72);
-  --line: rgb(var(--ink) / 0.1);
-  --track: rgb(var(--ink) / 0.1);
+  --text-muted: rgb(var(--ink) / 0.74);
+  --line: rgb(var(--ink) / 0.12);
+  --track: rgb(var(--ink) / 0.14);
   --accent-color: rgb(var(--accent));
-  --accent-text: rgb(var(--accent-strong));
-  --warn: rgb(182 56 56);
-  --card-bg: rgb(255 255 255 / 0.34);
-  --card-bg-hover: rgb(255 255 255 / 0.5);
-  --panel-bg: rgb(var(--tint) / 0.97);
+  --accent-fill: linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent-2)));
+  --edge: rgb(var(--accent) / 0.38);
+  --glow: rgb(var(--accent) / 0.55);
+  --warn: rgb(var(--alert));
+  --card-bg: rgb(var(--ink) / 0.055);
+  --card-bg-hover: rgb(var(--ink) / 0.11);
+  --panel-bg: rgb(var(--tint) / 0.98);
 
   --radius: 8px;
-  --radius-sm: 6px;
+  --radius-sm: 5px;
 
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-family: "Oxanium Variable", "Segoe UI", system-ui, sans-serif;
   font-size: 12px;
   line-height: 1.35;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -70,9 +73,22 @@ button {
   flex-direction: column;
   height: 100%;
   border-radius: var(--radius);
-  background: rgb(var(--tint) / var(--tint-alpha));
+  /* Sol üstte vurgu parlaması, altında koyudan açığa renk geçişi */
+  background:
+    radial-gradient(130% 90% at 0% 0%, rgb(var(--accent) / 0.15), transparent 60%),
+    linear-gradient(155deg, rgb(var(--tint) / var(--tint-alpha)) 30%, rgb(var(--tint-2) / var(--tint-alpha)));
   overflow: hidden;
-  transition: background-color 0.2s ease;
+}
+
+/* Parlak ince kenar; içeriğin üstünde durur ama tıklamaları engellemez */
+.widget::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 1px solid var(--edge);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .topbar {
@@ -111,7 +127,7 @@ button {
 }
 
 :is(.pages > *, .settings-body)::-webkit-scrollbar-thumb {
-  background: rgb(var(--ink) / 0.18);
+  background: rgb(var(--accent) / 0.35);
   border-radius: 3px;
 }
 

@@ -1,3 +1,5 @@
+import "@fontsource-variable/oxanium/wght.css";
+
 import "./styles/main.css";
 import "./styles/themes.css";
 import "./styles/components.css";

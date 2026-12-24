@@ -8,7 +8,7 @@ Bilgisayarının durumunu masaüstünde gösteren küçük bir Windows widget'ı
 
 - Masaüstünde, pencerelerinin arkasında durur; Win+D'ye basınca da görünür kalır
 - Her bölüm için ayrı sayfa: son 60 ölçümün grafikleri, en çok CPU ve RAM kullanan programlar
-- 10 renk teması, ayarlanabilir saydamlık ve blur
+- 16 renk teması, ayarlanabilir saydamlık ve blur
 - Türkçe ve İngilizce
 - İsteğe bağlı bildirimler: CPU ya da RAM uzun süre yüksek kalınca, sistem sürücüsü dolmak üzereyken
 
@@ -47,4 +47,4 @@ Geliştirme ve sürüm yayınlama adımları [İngilizce README](README.md#devel
 
 ## Lisans
 
-[MIT](LICENSE)
+[MIT](LICENSE). Birlikte gelen [Oxanium](https://github.com/sevmeyer/oxanium) yazı tipi [SIL Open Font License](public/licenses/Oxanium-OFL.txt) ile dağıtılır.

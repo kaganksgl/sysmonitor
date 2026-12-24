@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New look: digital font, segmented bars, glowing graphs and deep gradient backgrounds
+- Darker, sharper colours in every theme, and six new ones: Cyber, Matrix, Ocean, Ember, Gold and Carbon
+- New installations start with the Night theme
+
 ## 1.1.0
 
 First public version.

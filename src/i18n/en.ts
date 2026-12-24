@@ -26,6 +26,12 @@ const themes: Record<ThemeId, string> = {
   peach: "Peach",
   sand: "Sand",
   night: "Night",
+  cyber: "Cyber",
+  matrix: "Matrix",
+  ocean: "Ocean",
+  ember: "Ember",
+  gold: "Gold",
+  carbon: "Carbon",
 };
 
 const cardNames: Record<CardId, string> = {

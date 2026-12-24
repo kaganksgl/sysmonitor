@@ -8,7 +8,7 @@ A small desktop widget for Windows that shows what your computer is doing: CPU, 
 
 - Sits on the desktop, below your windows, and stays visible when you press Win+D
 - A page for each part, with graphs of the last 60 measurements and the programs using the most CPU and memory
-- 10 colour themes, adjustable transparency and blur
+- 16 colour themes, adjustable transparency and blur
 - English and Turkish
 - Optional notifications when CPU or memory use stays high or the system drive is almost full
 
@@ -66,4 +66,4 @@ cd src-tauri && cargo fmt --check && cargo clippy --all-targets && cargo test
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled [Oxanium](https://github.com/sevmeyer/oxanium) font is under the [SIL Open Font License](public/licenses/Oxanium-OFL.txt).

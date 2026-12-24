@@ -17,6 +17,24 @@ interface GraphOptions {
   class?: string;
 }
 
+let fadeCount = 0;
+
+/** Alanın aşağı doğru sönen dolgusu; renkleri CSS'ten gelir (.graph-fade) */
+function createFade(): SVGLinearGradientElement {
+  const gradient = document.createElementNS(SVG, "linearGradient");
+  gradient.id = `graph-fade-${fadeCount++}`;
+  gradient.setAttribute("class", "graph-fade");
+  for (const [name, value] of Object.entries({ x1: "0", y1: "0", x2: "0", y2: "1" })) {
+    gradient.setAttribute(name, value);
+  }
+  for (const offset of ["0", "1"]) {
+    const stop = document.createElementNS(SVG, "stop");
+    stop.setAttribute("offset", offset);
+    gradient.append(stop);
+  }
+  return gradient;
+}
+
 /** Son ölçümlerin alan grafiği. Yeni değerler sağdan girer. */
 export class Graph {
   readonly el: HTMLDivElement;
@@ -32,9 +50,11 @@ export class Graph {
     svg.setAttribute("viewBox", `0 0 ${WIDTH} ${HEIGHT}`);
     svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("aria-hidden", "true");
+    const gradient = createFade();
     this.area.setAttribute("class", "graph-area");
+    this.area.setAttribute("fill", `url(#${gradient.id})`);
     this.line.setAttribute("class", "graph-line");
-    svg.append(this.area, this.line);
+    svg.append(gradient, this.area, this.line);
 
     this.el = h("div", { class: `graph ${options.class ?? ""}`.trim() });
     this.el.append(svg);

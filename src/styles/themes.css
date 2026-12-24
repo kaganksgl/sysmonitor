@@ -1,83 +1,158 @@
 /*
- * Renk temaları. Her tema RGB bileşenleri olarak dört renk tanımlar:
- *   --tint   : widget arka planı (saydamlık --tint-alpha ile ayarlanır)
- *   --ink    : yazı rengi
- *   --accent : çubuklar ve grafikler (zeminle en az 3:1 karşıtlık)
- *   --accent-strong : renkli yazılar ve dolu düğmeler (en az 4,5:1)
+ * Renk temaları. Her tema RGB bileşenleri olarak renklerini tanımlar:
+ *   --tint, --tint-2     : widget zemininin koyudan açığa geçişi (saydamlık --tint-alpha ile ayarlanır)
+ *   --ink                : yazı rengi
+ *   --accent, --accent-2 : çubuk, grafik ve seçili öğelerdeki renk geçişi
+ *   --alert              : uyarı rengi
  * Diğer tonlar (soluk yazı, çizgiler, kart zemini) main.css'te bunlardan türetilir.
+ * Yazılar zeminle en az 4,5:1, çubuk ve grafikler en az 3:1 karşıtlıktadır.
  */
 
 :root,
+[data-theme="night"] {
+  --tint: 8 11 18;
+  --tint-2: 15 21 35;
+  --ink: 230 238 252;
+  --accent: 96 152 255;
+  --accent-2: 160 130 255;
+  --alert: 255 92 92;
+}
+
 [data-theme="snow"] {
-  --tint: 236 237 240;
-  --ink: 30 33 38;
-  --accent: 96 112 134;
-  --accent-strong: 92 107 128;
+  --tint: 232 238 247;
+  --tint-2: 204 216 236;
+  --ink: 10 20 38;
+  --accent: 0 98 232;
+  --accent-2: 0 106 150;
+  --alert: 196 18 44;
+  /* Açık tema: kartlar zeminden daha parlak, ışıma yok */
+  --card-bg: rgb(255 255 255 / 0.45);
+  --card-bg-hover: rgb(255 255 255 / 0.75);
+  --glow: transparent;
 }
 
 [data-theme="rose"] {
-  --tint: 246 226 230;
-  --ink: 66 36 46;
-  --accent: 188 106 130;
-  --accent-strong: 147 83 102;
+  --tint: 36 8 20;
+  --tint-2: 46 8 25;
+  --ink: 255 228 236;
+  --accent: 255 72 124;
+  --accent-2: 255 146 96;
+  --alert: 255 206 64;
 }
 
 [data-theme="lavender"] {
-  --tint: 230 226 246;
-  --ink: 44 36 70;
-  --accent: 132 112 210;
-  --accent-strong: 105 89 167;
+  --tint: 22 14 48;
+  --tint-2: 31 18 64;
+  --ink: 236 230 255;
+  --accent: 164 118 255;
+  --accent-2: 228 124 255;
+  --alert: 255 92 92;
 }
 
 [data-theme="sky"] {
-  --tint: 222 236 248;
-  --ink: 26 46 68;
-  --accent: 77 136 203;
-  --accent-strong: 60 106 159;
+  --tint: 6 22 48;
+  --tint-2: 6 32 64;
+  --ink: 224 240 255;
+  --accent: 44 164 255;
+  --accent-2: 72 226 255;
+  --alert: 255 92 92;
 }
 
 [data-theme="mint"] {
-  --tint: 220 242 234;
-  --ink: 22 60 48;
-  --accent: 57 151 117;
-  --accent-strong: 44 118 92;
+  --tint: 4 32 28;
+  --tint-2: 4 42 35;
+  --ink: 218 255 242;
+  --accent: 20 224 160;
+  --accent-2: 128 255 206;
+  --alert: 255 104 104;
 }
 
 [data-theme="sage"] {
-  --tint: 228 236 222;
-  --ink: 40 54 36;
-  --accent: 111 141 94;
-  --accent-strong: 87 110 73;
+  --tint: 16 28 14;
+  --tint-2: 24 38 18;
+  --ink: 234 246 224;
+  --accent: 136 208 74;
+  --accent-2: 206 228 88;
+  --alert: 255 104 104;
 }
 
 [data-theme="lemon"] {
-  --tint: 248 242 210;
-  --ink: 62 54 18;
-  --accent: 164 135 36;
-  --accent-strong: 129 106 28;
+  --tint: 32 27 4;
+  --tint-2: 43 35 4;
+  --ink: 255 248 214;
+  --accent: 255 212 0;
+  --accent-2: 255 156 24;
+  --alert: 255 98 84;
 }
 
 [data-theme="peach"] {
-  --tint: 250 232 218;
-  --ink: 70 42 24;
-  --accent: 192 114 71;
-  --accent-strong: 150 89 55;
+  --tint: 40 16 8;
+  --tint-2: 53 22 10;
+  --ink: 255 234 222;
+  --accent: 255 128 62;
+  --accent-2: 255 194 84;
+  --alert: 255 84 118;
 }
 
 [data-theme="sand"] {
-  --tint: 238 230 220;
-  --ink: 56 46 36;
-  --accent: 156 126 96;
-  --accent-strong: 122 98 75;
+  --tint: 30 22 14;
+  --tint-2: 41 31 20;
+  --ink: 250 238 220;
+  --accent: 230 170 96;
+  --accent-2: 248 212 146;
+  --alert: 255 104 92;
 }
 
-[data-theme="night"] {
-  --tint: 34 38 46;
-  --ink: 232 235 242;
-  --accent: 140 170 230;
-  --accent-strong: 140 170 230;
-  --warn: rgb(232 124 124);
-  --card-bg: rgb(255 255 255 / 0.06);
-  --card-bg-hover: rgb(255 255 255 / 0.11);
-  --panel-bg: rgb(30 34 42 / 0.97);
+[data-theme="cyber"] {
+  --tint: 16 4 32;
+  --tint-2: 32 4 45;
+  --ink: 246 232 255;
+  --accent: 255 60 204;
+  --accent-2: 0 232 255;
+  --alert: 255 206 64;
+}
+
+[data-theme="matrix"] {
+  --tint: 2 10 4;
+  --tint-2: 3 21 9;
+  --ink: 206 255 214;
+  --accent: 0 255 90;
+  --accent-2: 172 255 64;
+  --alert: 255 104 84;
+}
+
+[data-theme="ocean"] {
+  --tint: 2 24 34;
+  --tint-2: 1 39 52;
+  --ink: 214 248 255;
+  --accent: 0 214 224;
+  --accent-2: 60 160 255;
+  --alert: 255 104 104;
+}
+
+[data-theme="ember"] {
+  --tint: 20 6 4;
+  --tint-2: 38 8 4;
+  --ink: 255 230 222;
+  --accent: 255 84 46;
+  --accent-2: 255 180 0;
+  --alert: 255 214 90;
+}
+
+[data-theme="gold"] {
+  --tint: 14 12 8;
+  --tint-2: 29 24 10;
+  --ink: 255 244 214;
+  --accent: 240 190 60;
+  --accent-2: 255 232 150;
+  --alert: 255 98 84;
+}
+
+[data-theme="carbon"] {
+  --tint: 12 12 13;
+  --tint-2: 25 26 29;
+  --ink: 242 243 245;
+  --accent: 206 214 226;
+  --accent-2: 142 152 168;
+  --alert: 255 92 92;
 }

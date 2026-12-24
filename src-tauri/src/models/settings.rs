@@ -4,8 +4,9 @@ use serde_json::Value;
 use crate::utils::{locale::Language, window_effects::BlurLevel};
 
 /// Arayüzdeki tema kimlikleri (src/services/themes.ts ile aynı olmalı)
-const THEMES: [&str; 10] = [
-    "snow", "rose", "lavender", "sky", "mint", "sage", "lemon", "peach", "sand", "night",
+const THEMES: [&str; 16] = [
+    "snow", "rose", "lavender", "sky", "mint", "sage", "lemon", "peach", "sand", "night", "cyber",
+    "matrix", "ocean", "ember", "gold", "carbon",
 ];
 const TRANSPARENCY_MAX: u64 = 85;
 
@@ -58,8 +59,8 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            theme: "snow".into(),
-            transparency: 18,
+            theme: "night".into(),
+            transparency: 10,
             blur: BlurLevel::Strong,
             refresh_interval: 1_000,
             position_locked: false,
@@ -127,7 +128,7 @@ mod tests {
     #[test]
     fn round_trips_through_json() {
         let settings = Settings {
-            theme: "night".into(),
+            theme: "ember".into(),
             transparency: 40,
             blur: BlurLevel::Light,
             refresh_interval: 5_000,

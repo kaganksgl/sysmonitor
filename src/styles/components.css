@@ -4,14 +4,15 @@
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--card-bg);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .nav-btn {
   border: 0;
   padding: 3px 7px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-muted);
   font-size: 11px;
@@ -27,8 +28,9 @@
 }
 
 .nav-btn.is-active {
-  background: var(--accent-text);
+  background: var(--accent-fill);
   color: rgb(var(--tint));
+  box-shadow: 0 0 8px var(--glow);
 }
 
 /* Beşten çok sekme varsa sığması için sıkıştırılır; boş alanlardan yine sürüklenebilir */
@@ -78,16 +80,21 @@
   gap: 4px;
   min-width: 0;
   padding: 7px 9px 6px;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--card-bg);
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .card:hover {
+  border-color: rgb(var(--accent) / 0.7);
   background: var(--card-bg-hover);
+  box-shadow: 0 0 10px rgb(var(--accent) / 0.25);
 }
 
 .card-head {
@@ -111,11 +118,10 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   line-height: 1.1;
-  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px var(--glow);
   white-space: nowrap;
 }
 
@@ -136,28 +142,28 @@
   white-space: nowrap;
   font-size: 10px;
   color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 /* .card ile birlikte yazıldı ki aşağıdaki genel .bar kuralı bunu ezmesin */
 .card .card-bar {
   margin: 0;
-  height: 4px;
+  height: 5px;
 }
 
 .card .card-bar.is-placeholder {
-  background: transparent;
+  visibility: hidden;
 }
 
 /* ---------- Çubuk ---------- */
 
+/* LED göstergesi gibi dilimli: maske hem zemini hem doluluğu böler */
 .bar {
   width: 100%;
-  height: 4px;
-  margin: 4px 0 3px;
-  border-radius: 3px;
+  height: 6px;
+  margin: 5px 0 4px;
   background: var(--track);
   overflow: hidden;
+  mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 5px);
 }
 
 .bar-thin {
@@ -168,8 +174,7 @@
 .bar-fill {
   width: 0;
   height: 100%;
-  border-radius: inherit;
-  background: var(--accent-color);
+  background: var(--accent-fill);
   transition:
     width 0.6s ease,
     background-color 0.3s ease;
@@ -211,6 +216,12 @@
   height: 34px;
   margin: 4px 0 3px;
   border-bottom: 1px solid var(--line);
+  /* %25 aralıklı soluk ölçek çizgileri */
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 calc(25% - 1px),
+    rgb(var(--ink) / 0.07) calc(25% - 1px) 25%
+  );
 }
 
 .graph svg {
@@ -220,8 +231,14 @@
   overflow: visible;
 }
 
-.graph-area {
-  fill: rgb(var(--accent) / 0.18);
+.graph-fade stop {
+  stop-color: rgb(var(--accent));
+  stop-opacity: 0.5;
+}
+
+.graph-fade stop:last-child {
+  stop-color: rgb(var(--accent-2));
+  stop-opacity: 0.06;
 }
 
 .graph-line {
@@ -230,6 +247,7 @@
   stroke-width: 1.5;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px var(--glow));
 }
 
 .graph-cursor {
@@ -249,7 +267,6 @@
   border-radius: 3px;
   background: var(--panel-bg);
   font-size: 10px;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -262,6 +279,9 @@
 /* Kartlarda grafik yer kaplamaz: yazının arkasında soluk bir zemindir */
 .graph.card-graph {
   position: absolute;
+  background: none;
+  /* Üstündeki küçük yazı okunaklı kalsın */
+  opacity: 0.4;
   inset: auto 0 0;
   height: 45%;
   margin: 0;
@@ -300,6 +320,7 @@
 
 .panel {
   padding: 6px 9px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--card-bg);
 }
@@ -320,9 +341,9 @@
 }
 
 .big-value {
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  font-weight: 700;
+  text-shadow: 0 0 10px var(--glow);
 }
 
 .kv {
@@ -348,7 +369,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: right;
-  font-variant-numeric: tabular-nums;
+}
+
+/* Başlığın önündeki küçük ışıklı çizgi */
+.section-title::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 8px;
+  margin-right: 5px;
+  background: var(--accent-fill);
+  box-shadow: 0 0 6px var(--glow);
 }
 
 .section-title {
@@ -365,6 +396,7 @@
   flex-direction: column;
   gap: 1px;
   padding: 5px 9px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--card-bg);
 }
@@ -376,7 +408,6 @@
   gap: 6px;
   padding: 1px 0;
   font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
 }
 
 .core-index {
@@ -395,7 +426,8 @@
 .tag {
   flex: none;
   padding: 1px 8px;
-  border-radius: 999px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
   background: rgb(var(--accent) / 0.16);
   color: var(--text);
   font-size: 11px;
@@ -422,7 +454,6 @@
 .speed-value {
   font-size: 13px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -467,7 +498,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent-text);
+  background: var(--accent-color);
 }
 
 .update-btn {
@@ -475,7 +506,7 @@
   padding: 6px 9px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--accent-text);
+  background: var(--accent-fill);
   color: rgb(var(--tint));
   font-weight: 600;
   cursor: pointer;
@@ -573,7 +604,6 @@
 
 .setting-value {
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
 }
 
 .slider {
@@ -616,9 +646,8 @@
 }
 
 .segment.is-active {
-  background: var(--card-bg-hover);
-  color: var(--text);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  background: var(--accent-fill);
+  color: rgb(var(--tint));
 }
 
 .chips {
@@ -646,17 +675,17 @@
 
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 5px;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
   padding: 2px;
 }
 
 .swatch {
   padding: 0;
   aspect-ratio: 1;
-  border: 1px solid rgb(var(--ink) / 0.15);
-  border-radius: 50%;
-  background: var(--swatch);
+  border: 1px solid rgb(var(--ink) / 0.3);
+  border-radius: 5px;
+  background: linear-gradient(135deg, var(--swatch) 50%, var(--swatch-accent) 50%);
   cursor: pointer;
   transition: transform 0.15s ease;
 }
@@ -721,11 +750,12 @@
 }
 
 .text-btn {
+  letter-spacing: 0.02em;
   padding: 4px 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--accent-text);
+  color: var(--accent-color);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
