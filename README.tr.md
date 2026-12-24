@@ -6,7 +6,7 @@ Bilgisayarının durumunu masaüstünde gösteren küçük bir Windows widget'ı
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots.png">
-  <img src="docs/demo.tr.webp" alt="Widget kullanımda: ana sayfa, CPU ve ağ sayfaları, renk temaları ve mini mod">
+  <img src="docs/demo.tr.webp" alt="Widget kullanımda: ana sayfa, CPU ve ağ sayfaları, renk temaları, kendi renklerini seçme ve mini mod">
 </picture>
 
 <sub>Gerçek widget, örnek verilerle kaydedildi.</sub>

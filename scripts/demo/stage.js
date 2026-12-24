@@ -9,12 +9,14 @@ const TEXTS = {
     ["Your PC at a glance", "CPU, memory, disk, network, GPU and battery, live on your desktop"],
     ["A page for each part", "Graphs, details and the programs using the most CPU and memory"],
     ["16 colour themes", "Plus transparency, blur, four sizes and your choice of cards"],
+    ["Your own colours", "Pick a background and two accents"],
     ["Mini mode", "Everything in a single line"],
   ],
   tr: [
     ["Bilgisayarın tek bakışta", "CPU, RAM, disk, ağ, GPU ve pil, masaüstünde canlı"],
     ["Her bölüme ayrı sayfa", "Grafikler, ayrıntılar ve en çok kaynak kullanan programlar"],
     ["16 renk teması", "Saydamlık, blur, dört boyut ve kart seçimi de ayarlanır"],
+    ["Kendi renklerin", "Bir zemin ve iki vurgu rengi seç"],
     ["Mini mod", "Her şey tek satırda"],
   ],
 };
@@ -50,18 +52,41 @@ function* story() {
   yield* wait(350);
   yield* click(inWidget(".settings .text-btn"), 500);
   yield* wait(500);
-  // ember, gold, matrix, rose, snow and back to night
-  for (const index of [13, 14, 11, 1, 0, 9]) {
+  // ember, gold, matrix, snow and lavender
+  for (const index of [13, 14, 11, 0, 2]) {
     swatch(index)().click();
-    yield* wait(600);
+    yield* wait(550);
   }
-  yield* click(inWidget(".mode-btn"), 600);
+  yield* click(inWidget(".icon-btn:not(.mode-btn)"), 500);
   yield* caption(3);
+  yield* click(inWidget(".swatch.is-custom"), 450);
+  yield* wait(250);
+  yield* pick(0, ["#141a30", "#0e2030", "#08222c"]);
+  yield* pick(1, ["#d070d0", "#f07088", "#ff8a4c"]);
+  yield* pick(2, ["#a0a0ff", "#50c8f0", "#40f0c8"]);
+  yield* wait(300);
+  yield* click(inWidget(".settings .text-btn"), 500);
+  yield* wait(1000);
+  yield* click(inWidget(".mode-btn"), 600);
+  yield* caption(4);
   yield* wait(1700);
   yield* click(inWidget(".mode-btn"), 500);
+  swatch(9)().click();
   yield* move({ x: 700, y: 330 }, 500);
   yield* caption(0);
   yield* wait(900);
+}
+
+/** The colour picker is a separate window that can't be recorded; this shows what choosing does */
+function* pick(index, colours) {
+  const input = widget.document.querySelectorAll(".color-input")[index];
+  yield* move(() => input, 300);
+  ring = 0;
+  for (const colour of colours) {
+    input.value = colour;
+    input.dispatchEvent(new widget.Event("input"));
+    yield* wait(150);
+  }
 }
 
 function* wait(ms) {

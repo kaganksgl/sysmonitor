@@ -11,6 +11,8 @@ import { createServer } from "vite";
 
 const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const [WIDTH, HEIGHT, SCALE, FRAME] = [680, 420, 2, 50];
+/** Browsers per language, and how many frames each photographs (the last one takes the rest) */
+const [PARTS, SHARE] = [3, 150];
 const [only, framesDir] = process.argv.slice(2);
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -21,8 +23,36 @@ try {
   await server.close();
 }
 
-/** Each language gets its own browser, so they can be recorded at the same time */
+/**
+ * Taking a picture is the slow part, so several browsers play the same story at once and each
+ * photographs its own share. The story runs on its own clock, so the parts fit together.
+ */
 async function make(lang) {
+  const parts = await Promise.all(
+    Array.from({ length: PARTS }, (_, i) =>
+      withBrowser((page) => record(page, lang, i * SHARE, i + 1 < PARTS ? (i + 1) * SHARE : Infinity)),
+    ),
+  );
+  const frames = [];
+  for (const data of parts.flat()) {
+    const last = frames.at(-1);
+    if (last?.data === data) last.delay += FRAME;
+    else frames.push({ data, delay: FRAME });
+  }
+  if (framesDir) {
+    mkdirSync(framesDir, { recursive: true });
+    frames.forEach(({ data }, i) =>
+      writeFileSync(join(framesDir, `${lang}-${String(i).padStart(3, "0")}.png`), data, "base64"),
+    );
+  }
+  const image = await encode(frames);
+  const file = `docs/demo${lang === "en" ? "" : `.${lang}`}.webp`;
+  writeFileSync(file, image);
+  const seconds = (parts.flat().length * FRAME) / 1000;
+  console.log(file, `${Math.round(image.length / 1024)} KB, ${frames.length} frames, ${seconds} s`);
+}
+
+async function withBrowser(use) {
   const profile = mkdtempSync(join(tmpdir(), "sysmonitor-demo-"));
   const edge = spawn(EDGE, [
     "--headless=new",
@@ -34,12 +64,9 @@ async function make(lang) {
   ]);
   try {
     const page = await connect(profile);
-    const frames = await record(page, lang);
-    const image = await encode(frames);
-    const file = `docs/demo${lang === "en" ? "" : `.${lang}`}.webp`;
-    writeFileSync(file, image);
-    console.log(file, `${Math.round(image.length / 1024)} KB`);
+    const result = await use(page);
     await page.send("Browser.close");
+    return result;
   } finally {
     edge.kill();
     await pause(1000);
@@ -47,7 +74,8 @@ async function make(lang) {
   }
 }
 
-async function record(page, lang) {
+/** Plays the whole story and returns the pictures of frames `from` up to `to` */
+async function record(page, lang, from, to) {
   await page.send("Page.enable");
   await page.send("Emulation.setDeviceMetricsOverride", {
     width: WIDTH,
@@ -65,8 +93,8 @@ async function record(page, lang) {
     await pause(200);
   }
 
-  const frames = [];
-  for (;;) {
+  const pictures = [];
+  for (let frame = 0; frame < to; frame++) {
     const { x, y, click, done } = await page.evaluate("stage.next()");
     if (done) break;
     const mouse = (type, extra) => page.send("Input.dispatchMouseEvent", { type, x, y, ...extra });
@@ -76,22 +104,11 @@ async function record(page, lang) {
       await mouse("mouseReleased", { button: "left", clickCount: 1 });
     }
     await page.evaluate("stage.settle()");
-    const { data } = await page.send("Page.captureScreenshot", {
-      format: "png",
-      optimizeForSpeed: true,
-    });
-    const last = frames.at(-1);
-    if (last?.data === data) last.delay += FRAME;
-    else frames.push({ data, delay: FRAME });
+    if (frame < from) continue;
+    const { data } = await page.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true });
+    pictures.push(data);
   }
-  if (framesDir) {
-    mkdirSync(framesDir, { recursive: true });
-    frames.forEach(({ data }, i) =>
-      writeFileSync(join(framesDir, `${lang}-${String(i).padStart(3, "0")}.png`), data, "base64"),
-    );
-  }
-  console.log(lang, `${frames.length} frames, ${frames.reduce((sum, f) => sum + f.delay, 0) / 1000} s`);
-  return frames;
+  return pictures;
 }
 
 function encode(frames) {

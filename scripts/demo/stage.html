@@ -18,22 +18,26 @@
   }
   /* The "wallpaper": soft lights in the colours of the current theme. They change at once:
      the encoder skips the small steps of a slow fade and leaves smudges behind. */
-  .light {
+  .wallpaper {
     position: absolute;
-    border-radius: 50%;
-    filter: blur(60px);
-  }
-  .light:nth-of-type(1) {
-    inset: -120px -60px auto auto;
-    width: 420px;
-    height: 420px;
-    background-color: rgb(var(--accent) / 0.5);
-  }
-  .light:nth-of-type(2) {
-    inset: auto auto -190px -110px;
-    width: 440px;
-    height: 360px;
-    background-color: rgb(var(--accent-2) / 0.3);
+    inset: 0;
+    background:
+      radial-gradient(
+        circle at 530px 90px,
+        rgb(var(--accent) / 0.48),
+        rgb(var(--accent) / 0.4) 90px,
+        rgb(var(--accent) / 0.2) 190px,
+        rgb(var(--accent) / 0.05) 270px,
+        transparent 320px
+      ),
+      radial-gradient(
+        circle at 110px 430px,
+        rgb(var(--accent-2) / 0.29),
+        rgb(var(--accent-2) / 0.23) 100px,
+        rgb(var(--accent-2) / 0.11) 190px,
+        rgb(var(--accent-2) / 0.03) 260px,
+        transparent 310px
+      );
   }
   .text {
     position: absolute;
@@ -77,7 +81,6 @@
     right: 40px;
     border: 0;
     border-radius: 8px;
-    backdrop-filter: blur(24px);
     box-shadow: 0 14px 40px rgb(0 0 0 / 0.45);
   }
   #pointer,
@@ -97,8 +100,7 @@
     opacity: 0;
   }
 </style>
-<div class="light"></div>
-<div class="light"></div>
+<div class="wallpaper"></div>
 <section class="text">
   <h1></h1>
   <p></p>

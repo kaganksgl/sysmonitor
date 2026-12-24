@@ -6,7 +6,7 @@ A small desktop widget for Windows that shows what your computer is doing: CPU, 
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots.png">
-  <img src="docs/demo.webp" alt="The widget in use: the overview, the CPU and network pages, switching colour themes, and mini mode">
+  <img src="docs/demo.webp" alt="The widget in use: the overview, the CPU and network pages, switching colour themes, choosing your own colours, and mini mode">
 </picture>
 
 <sub>The real widget, recorded with sample data.</sub>
