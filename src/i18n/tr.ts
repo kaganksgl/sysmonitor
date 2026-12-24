@@ -1,7 +1,7 @@
 import type { Texts } from "./en";
 
 export const tr: Texts = {
-  nav: { label: "Sayfalar", overview: "Genel", cpu: "CPU", memory: "RAM", disk: "Disk", network: "Ağ" },
+  nav: { label: "Sayfalar", overview: "Genel", cpu: "CPU", memory: "RAM", disk: "Disk", network: "Ağ", gpu: "GPU", battery: "Pil" },
   drag: "Taşımak için sürükle",
   cardHint: (name) => `${name} ayrıntıları`,
   monitorError: "Sistem verileri okunamıyor. Yeniden deneniyor…",
@@ -32,7 +32,19 @@ export const tr: Texts = {
   write: "Yazma",
 
   download: "İndirme",
-  upload: "Yükleme",
+  upload: "Yükleme",  dedicatedMemory: "Ayrılmış bellek",
+  sharedMemory: "Paylaşılan bellek",
+  noGpu: "Ekran kartı bulunamadı",
+
+  charging: "Şarj oluyor",
+  pluggedIn: "Prize takılı",
+  onBattery: "Pilde çalışıyor",
+  noBattery: "Pil yok",
+  batteryState: "Durum",
+  batteryRemaining: "Kalan süre",
+  uptime: "Açık kalma süresi",
+  duration: { day: "g", hour: "sa", minute: "dk" },
+
   received: "Toplam alınan",
   sent: "Toplam gönderilen",
   interfaceTypes: {
@@ -51,8 +63,9 @@ export const tr: Texts = {
   done: "Bitti",
   transparency: "Saydamlık",
   blur: "Blur",
-  blurLevels: { off: "Kapalı", light: "Hafif", strong: "Yoğun" },
-  theme: "Renk teması",
+  blurLevels: { off: "Kapalı", light: "Hafif", strong: "Yoğun" },  theme: "Renk teması",
+  cards: "Kartlar",
+  cardNames: { cpu: "CPU", memory: "RAM", disk: "Disk", network: "Ağ", gpu: "GPU", battery: "Pil" },
   themes: {
     snow: "Kar",
     rose: "Pudra",

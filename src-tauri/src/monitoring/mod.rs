@@ -1,7 +1,9 @@
 pub mod cpu;
 pub mod disk;
+pub mod gpu;
 pub mod memory;
 pub mod network;
+pub mod power;
 pub mod process;
 
 /// `used / total` oranını yüzde olarak verir. `total` 0 ise 0 döner.

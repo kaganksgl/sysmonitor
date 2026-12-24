@@ -14,8 +14,10 @@ use crate::{
     monitoring::{
         cpu::{CpuInfo, CpuMonitor},
         disk::DiskMonitor,
+        gpu::GpuMonitor,
         memory::MemoryMonitor,
         network::NetworkMonitor,
+        power,
         process::ProcessMonitor,
     },
     services::window_service,
@@ -53,18 +55,11 @@ impl RefreshInterval {
     }
 }
 
-/// Arayüz süreç listesini gösteriyor mu? Göstermiyorsa süreçler okunmaz.
+/// Yalnızca arayüz gösterdiği sırada yapılan ölçümler
 #[derive(Default)]
-pub struct ProcessesWanted(AtomicBool);
-
-impl ProcessesWanted {
-    pub fn set(&self, wanted: bool) {
-        self.0.store(wanted, Ordering::Relaxed);
-    }
-}
-
-fn wants_processes(app: &AppHandle) -> bool {
-    app.state::<ProcessesWanted>().0.load(Ordering::Relaxed)
+pub struct Wanted {
+    pub processes: AtomicBool,
+    pub gpu: AtomicBool,
 }
 
 /// Son ölçüm. Frontend açılır açılmaz bir sonraki saniyeyi beklemeden
@@ -80,6 +75,8 @@ pub struct MonitoringService {
     disk: DiskMonitor,
     network: NetworkMonitor,
     process: ProcessMonitor,
+    /// GPU kartı kapalıyken sayaçlar hiç açılmaz
+    gpu: Option<GpuMonitor>,
 }
 
 impl MonitoringService {
@@ -93,18 +90,28 @@ impl MonitoringService {
             memory: MemoryMonitor::new()?,
             disk: DiskMonitor::new()?,
             network: NetworkMonitor::new(),
+            gpu: None,
         })
     }
 
-    pub fn snapshot(&mut self, with_processes: bool) -> SystemStats {
-        let processes = if with_processes {
+    pub fn snapshot(&mut self, wanted: &Wanted) -> SystemStats {
+        let processes = if wanted.processes.load(Ordering::Relaxed) {
             self.process.refresh()
         } else {
             self.process.reset();
             None
         };
+        let gpus = if wanted.gpu.load(Ordering::Relaxed) {
+            self.gpu.get_or_insert_with(GpuMonitor::new).refresh()
+        } else {
+            self.gpu = None;
+            Vec::new()
+        };
         SystemStats {
             processes,
+            gpus,
+            battery: power::read_battery(),
+            uptime_secs: sysinfo::System::uptime().unwrap_or_default(),
             cpu_info: self.cpu_info.clone(),
             cpu: self.cpu.refresh(),
             memory: self.memory.refresh(),
@@ -119,16 +126,17 @@ impl MonitoringService {
 pub fn start(app: AppHandle) {
     thread::spawn(move || {
         let mut service = create_service(&app);
+        let wanted = app.state::<Wanted>();
         loop {
             if !window_service::is_visible() {
                 wait_until_visible();
                 // Gizli geçen süre hız hesabına karışmasın diye yeni bir başlangıç ölçümü alınır
-                service.snapshot(wants_processes(&app));
+                service.snapshot(&wanted);
                 thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
             }
 
             let started = Instant::now();
-            let stats = service.snapshot(wants_processes(&app));
+            let stats = service.snapshot(&wanted);
             if let Ok(mut slot) = app.state::<LatestStats>().0.lock() {
                 *slot = Some(stats.clone());
             }

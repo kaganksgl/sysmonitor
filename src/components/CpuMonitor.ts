@@ -2,7 +2,7 @@ import { t } from "../i18n";
 import type { CoreStats, SystemStats } from "../types/system";
 import type { History } from "../services/history";
 import { h, setText, syncList } from "../utils/dom";
-import { formatFrequency, formatPercent } from "../utils/format";
+import { formatDuration, formatFrequency, formatPercent } from "../utils/format";
 import { Graph } from "./Graph";
 import { ProcessList } from "./ProcessList";
 import { KeyValue, ProgressBar, sectionTitle } from "./parts";
@@ -36,6 +36,7 @@ export class CpuMonitor {
   private vendor = new KeyValue(t.vendor);
   private arch = new KeyValue(t.architecture);
   private coreCount = new KeyValue(t.coreCount);
+  private uptime = new KeyValue(t.uptime);
   private usageValue = h("span", { class: "big-value", text: "–" });
   private graph = new Graph({ max: 100, format: (v) => formatPercent(v, 1) });
   private avgFreq = new KeyValue(t.averageFrequency);
@@ -51,7 +52,7 @@ export class CpuMonitor {
         this.avgFreq.el,
       ]),
       this.processes.el,
-      h("div", { class: "panel" }, [this.brand.el, this.vendor.el, this.arch.el, this.coreCount.el]),
+      h("div", { class: "panel" }, [this.brand.el, this.vendor.el, this.arch.el, this.coreCount.el, this.uptime.el]),
       sectionTitle(t.cores),
       this.coreList,
     ]);
@@ -62,6 +63,7 @@ export class CpuMonitor {
     this.brand.set(info.brand.trim());
     this.vendor.set(info.vendor_id);
     this.arch.set(info.architecture);
+    this.uptime.set(formatDuration(stats.uptime_secs));
     this.coreCount.set(t.logicalCores(info.core_count));
 
     setText(this.usageValue, formatPercent(cpu.global_usage, 1));

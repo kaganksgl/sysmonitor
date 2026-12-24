@@ -32,7 +32,7 @@ export class History {
   }
 }
 
-function extract({ cpu, memory, disks, networks }: SystemStats): Map<string, number> {
+function extract({ cpu, memory, disks, networks, gpus }: SystemStats): Map<string, number> {
   const values = new Map<string, number>([
     ["cpu", cpu.global_usage],
     ["ram", memory.ram_usage],
@@ -44,6 +44,6 @@ function extract({ cpu, memory, disks, networks }: SystemStats): Map<string, num
   for (const n of networks) {
     values.set(`down:${n.name}`, n.download_speed);
     values.set(`up:${n.name}`, n.upload_speed);
-  }
+  }  gpus.forEach((gpu, i) => values.set(`gpu:${i}`, gpu.usage));
   return values;
 }

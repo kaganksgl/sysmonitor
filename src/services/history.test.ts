@@ -9,6 +9,7 @@ function stats(usage: number, mounts: string[] = []): SystemStats {
     memory: { ram_usage: 50 },
     disks: mounts.map((mount_point) => ({ mount_point, read_speed: 1, write_speed: 2 })),
     networks: [],
+    gpus: [],
   } as unknown as SystemStats;
 }
 

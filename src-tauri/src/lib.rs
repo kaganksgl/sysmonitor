@@ -11,7 +11,7 @@ use tauri::Manager;
 
 use services::{
     desktop_service,
-    monitoring_service::{self, LatestStats, ProcessesWanted, RefreshInterval},
+    monitoring_service::{self, LatestStats, RefreshInterval, Wanted},
     settings_service::SettingsStore,
     tray_service,
     window_service::{self, ContentHeight},
@@ -39,7 +39,7 @@ pub fn run() {
         ))
         .manage(LatestStats::default())
         .manage(RefreshInterval::default())
-        .manage(ProcessesWanted::default())
+        .manage(Wanted::default())
         .manage(ContentHeight::default())
         .invoke_handler(tauri::generate_handler![
             commands::system::get_system_stats,
@@ -58,8 +58,7 @@ pub fn run() {
 
             let store = SettingsStore::load(app.path().app_config_dir()?.join("settings.json"));
             let settings = store.settings();
-            app.state::<RefreshInterval>()
-                .set(settings.refresh_interval);
+            commands::settings::apply_measuring(app.handle(), &settings);
             app.manage(store);
 
             window_service::init(app.handle())?;

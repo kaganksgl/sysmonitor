@@ -56,6 +56,43 @@ export class RadioGroup<T extends string | number> {
   }
 }
 
+/** Çok seçimli düğme grubu. En az bir seçenek seçili kalır. */
+export class CheckGroup<T extends string> {
+  readonly el: HTMLDivElement;
+  private buttons = new Map<T, HTMLButtonElement>();
+  private selected: T[] = [];
+
+  constructor(
+    label: string,
+    private options: Option<T>[],
+    private onChange: (values: T[]) => void,
+  ) {
+    this.el = h("div", { class: "chips", attrs: { role: "group", "aria-label": label } });
+    for (const { value, label: text } of options) {
+      const button = h("button", { class: "chip", text, attrs: { type: "button" } });
+      button.addEventListener("click", () => this.toggle(value));
+      this.buttons.set(value, button);
+      this.el.append(button);
+    }
+  }
+
+  set(values: T[]): void {
+    this.selected = values;
+    for (const [value, button] of this.buttons) {
+      const active = values.includes(value);
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+  }
+
+  private toggle(value: T): void {
+    const next = this.options
+      .map((option) => option.value)
+      .filter((v) => (v === value ? !this.selected.includes(v) : this.selected.includes(v)));
+    if (next.length > 0) this.onChange(next);
+  }
+}
+
 /** Etiketli açma/kapama anahtarı */
 export class Toggle {
   readonly el: HTMLLabelElement;

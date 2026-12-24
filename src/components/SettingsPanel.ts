@@ -1,10 +1,17 @@
 import { t } from "../i18n";
-import { REFRESH_INTERVALS, TRANSPARENCY_MAX, type LanguageSetting, type Settings } from "../services/settings";
+import {
+  CARD_IDS,
+  REFRESH_INTERVALS,
+  TRANSPARENCY_MAX,
+  type CardId,
+  type LanguageSetting,
+  type Settings,
+} from "../services/settings";
 import { THEME_IDS, THEMES, type ThemeId } from "../services/themes";
 import type { BlurLevel } from "../types/system";
 import { h, setText } from "../utils/dom";
 import { formatPercent } from "../utils/format";
-import { RadioGroup, Toggle } from "./controls";
+import { CheckGroup, RadioGroup, Toggle } from "./controls";
 
 const BLUR_LEVELS: BlurLevel[] = ["off", "light", "strong"];
 const LANGUAGES: LanguageSetting[] = ["auto", "tr", "en"];
@@ -43,6 +50,10 @@ export class SettingsPanel {
       button.setAttribute("aria-label", label);
       button.style.setProperty("--swatch", THEMES[value]);
     },
+  );  private cards = new CheckGroup<CardId>(
+    t.cards,
+    CARD_IDS.map((value) => ({ value, label: t.cardNames[value] })),
+    (cards) => this.change({ cards }),
   );
   private interval = new RadioGroup<number>(
     t.refreshRate,
@@ -76,8 +87,8 @@ export class SettingsPanel {
         ]),
         this.slider,
       ]),
-      setting(t.blur, this.blur.el),
-      setting(t.theme, this.theme.el),
+      setting(t.blur, this.blur.el),      setting(t.theme, this.theme.el),
+      setting(t.cards, this.cards.el),
       setting(t.refreshRate, this.interval.el),
       setting(t.language, this.language.el),
       this.lock.el,
@@ -133,8 +144,8 @@ export class SettingsPanel {
     const { settings: s } = this;
     this.slider.value = String(s.transparency);
     setText(this.transparencyValue, formatPercent(s.transparency));
-    this.blur.set(s.blur);
-    this.theme.set(s.theme);
+    this.blur.set(s.blur);    this.theme.set(s.theme);
+    this.cards.set(s.cards);
     this.interval.set(s.refreshInterval);
     this.language.set(s.language);
     this.lock.set(s.positionLocked);

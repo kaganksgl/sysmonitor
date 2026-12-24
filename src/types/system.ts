@@ -81,12 +81,33 @@ export interface TopProcesses {
   by_memory: ProcessStats[];
 }
 
+export interface GpuStats {
+  name: string;
+  usage: number;
+  /** Kartın kendi belleği */
+  dedicated_used: number;
+  dedicated_total: number;
+  /** Sistem RAM'inden kullandığı */
+  shared_used: number;
+  shared_total: number;
+}
+
+export interface BatteryStats {
+  percent: number;
+  charging: boolean;
+  plugged_in: boolean;
+  remaining_secs: number | null;
+}
+
 export interface SystemStats {
   cpu_info: CpuInfo;
   cpu: CpuStats;
   memory: MemoryStats;
-  disks: DiskStats[];
-  networks: InterfaceStats[];
+  disks: DiskStats[];  networks: InterfaceStats[];
+  /** GPU kartı kapalıyken ölçülmez ve boştur */
+  gpus: GpuStats[];
+  battery: BatteryStats | null;
+  uptime_secs: number;
   /** Yalnızca `watchProcesses(true)` iken gelir */
   processes: TopProcesses | null;
 }

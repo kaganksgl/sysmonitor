@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { setLocale } from "../i18n";
-import { formatBytes, formatFrequency, formatPercent, formatSpeed } from "./format";
+import { formatBytes, formatDuration, formatFrequency, formatPercent, formatSpeed } from "./format";
 
 afterEach(() => setLocale("en"));
 
@@ -26,4 +26,10 @@ it("follows the language", () => {
 it("switches to GHz from 1000 MHz", () => {
   expect(formatFrequency(700)).toBe("700 MHz");
   expect(formatFrequency(1525)).toBe("1.53 GHz");
+});
+
+it("shows the two largest units of a duration", () => {
+  expect(formatDuration(59)).toBe("0 min");
+  expect(formatDuration(7500)).toBe("2 h 5 min");
+  expect(formatDuration(3 * 86400 + 4 * 3600 + 59 * 60)).toBe("3 d 4 h");
 });

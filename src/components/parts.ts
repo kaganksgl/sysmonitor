@@ -5,7 +5,7 @@ import { h, setText } from "../utils/dom";
 import { formatSpeed } from "../utils/format";
 import { Graph } from "./Graph";
 
-/** Doluluk çubuğu. %90 üzerinde uyarı rengine geçer. */
+/** Doluluk çubuğu. Aksi söylenmedikçe %90 üzerinde uyarı rengine geçer. */
 export class ProgressBar {
   readonly el: HTMLDivElement;
   private fill: HTMLDivElement;
@@ -15,10 +15,10 @@ export class ProgressBar {
     this.el = h("div", { class: `bar ${extraClass}`.trim() }, [this.fill]);
   }
 
-  set(percent: number): void {
+  set(percent: number, alert = percent >= 90): void {
     const value = Math.min(Math.max(percent, 0), 100);
     this.fill.style.width = `${value}%`;
-    this.fill.classList.toggle("is-high", value >= 90);
+    this.fill.classList.toggle("is-high", alert);
   }
 }
 

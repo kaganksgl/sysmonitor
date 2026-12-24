@@ -1,8 +1,9 @@
+use std::sync::atomic::Ordering;
 use tauri::State;
 
 use crate::{
     models::system_stats::SystemStats,
-    services::monitoring_service::{LatestStats, ProcessesWanted},
+    services::monitoring_service::{LatestStats, Wanted},
 };
 
 /// Son alınan ölçümü döndürür. Henüz ölçüm yoksa `null` döner.
@@ -13,6 +14,6 @@ pub fn get_system_stats(latest: State<'_, LatestStats>) -> Option<SystemStats> {
 
 /// Süreç listesi yalnızca gösterildiği sırada ölçülür.
 #[tauri::command]
-pub fn watch_processes(wanted: State<'_, ProcessesWanted>, enabled: bool) {
-    wanted.set(enabled);
+pub fn watch_processes(wanted: State<'_, Wanted>, enabled: bool) {
+    wanted.processes.store(enabled, Ordering::Relaxed);
 }

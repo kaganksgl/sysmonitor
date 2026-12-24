@@ -1,13 +1,14 @@
+import { BatteryMonitor } from "./components/BatteryMonitor";
+import { CARDS } from "./components/cards";
 import { CpuMonitor } from "./components/CpuMonitor";
 import { DiskMonitor } from "./components/DiskMonitor";
+import { GpuMonitor } from "./components/GpuMonitor";
 import { MemoryMonitor } from "./components/MemoryMonitor";
 import { NetworkMonitor } from "./components/NetworkMonitor";
-import { MIN_SPEED_SCALE } from "./components/parts";
 import { SettingsPanel } from "./components/SettingsPanel";
-import { StatCard } from "./components/StatCard";
 import { locale, setLocale, t } from "./i18n";
 import { History } from "./services/history";
-import { applyAppearance, saveSettings, type Settings } from "./services/settings";
+import { applyAppearance, saveSettings, type CardId, type Settings } from "./services/settings";
 import {
   getAutostart,
   getLatestStats,
@@ -21,16 +22,22 @@ import {
 import { fitWindowHeight, showWidget } from "./services/window";
 import type { SystemStats } from "./types/system";
 import { h, setText } from "./utils/dom";
-import { formatBytes, formatFrequency, formatPercent, formatSpeed } from "./utils/format";
 
-type PageId = "overview" | "cpu" | "memory" | "disk" | "network";
+type PageId = "overview" | CardId;
 
-interface DetailPage {
+interface Page {
   el: HTMLElement;
   update(stats: SystemStats, history: History): void;
 }
 
-const PAGES: PageId[] = ["overview", "cpu", "memory", "disk", "network"];
+const DETAIL_PAGES: Record<CardId, () => Page> = {
+  cpu: () => new CpuMonitor(),
+  memory: () => new MemoryMonitor(),
+  disk: () => new DiskMonitor(),
+  network: () => new NetworkMonitor(),
+  gpu: () => new GpuMonitor(),
+  battery: () => new BatteryMonitor(),
+};
 
 /** Uzun detay sayfaları (ör. 16 çekirdekli CPU listesi) bu yükseklikten sonra kaydırılır */
 const MAX_PAGE_HEIGHT = 300;
@@ -40,11 +47,12 @@ const SETTINGS_ANIMATION_MS = 230;
 
 const GEAR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>`;
 
-/** Arayüz baştan kurulurken (dil değişince) korunan görünüm */
+/** Arayüz baştan kurulurken korunan görünüm */
 interface ViewState {
   page: PageId;
   settingsScroll: number | null;
   history: History;
+  stats: SystemStats | null;
 }
 
 export class App {
@@ -53,20 +61,7 @@ export class App {
   private current: PageId = "overview";
 
   private navButtons = new Map<PageId, HTMLButtonElement>();
-  private pages = new Map<PageId, HTMLElement>();
-  private details: Record<Exclude<PageId, "overview">, DetailPage> = {
-    cpu: new CpuMonitor(),
-    memory: new MemoryMonitor(),
-    disk: new DiskMonitor(),
-    network: new NetworkMonitor(),
-  };
-
-  private cards = {
-    cpu: new StatCard(t.nav.cpu, () => this.navigate("cpu"), { max: 100 }),
-    memory: new StatCard(t.nav.memory, () => this.navigate("memory"), { max: 100 }),
-    disk: new StatCard(t.nav.disk, () => this.navigate("disk")),
-    network: new StatCard(t.nav.network, () => this.navigate("network"), { bar: false, minScale: MIN_SPEED_SCALE }),
-  };
+  private pages = new Map<PageId, Page>();
 
   private footerInfo = h("span", { class: "footer-info drag-area", attrs: { role: "status" } });
   private settingsButton = h("button", {
@@ -100,11 +95,14 @@ export class App {
   }
 
   async start(view?: ViewState): Promise<void> {
-    if (view) this.history = view.history;
+    if (view) {
+      this.history = view.history;
+      this.stats = view.stats;
+    }
     applyAppearance(this.settings);
     this.render();
     this.applyLock(this.settings.positionLocked);
-    this.navigate(view?.page ?? "overview");
+    this.navigate(view && this.pages.has(view.page) ? view.page : "overview");
     if (view && view.settingsScroll !== null) {
       this.toggleSettings(true);
       this.settingsPanel.scroll = view.settingsScroll;
@@ -130,12 +128,13 @@ export class App {
     });
   }
 
-  /** Dil değişince bütün metinler yenilensin diye arayüzü baştan kurar. */
+  /** Dil ya da gösterilen kartlar değişince arayüzü baştan kurar; görünüm ve geçmiş korunur. */
   private rebuild(): void {
     this.closed.abort();
     const view = {
       page: this.current,
       history: this.history,
+      stats: this.stats,
       settingsScroll: this.settingsPanel.isOpen ? this.settingsPanel.scroll : null,
     };
     void new App(this.root, this.settings).start(view);
@@ -143,21 +142,24 @@ export class App {
 
   private render(): void {
     const nav = h("nav", { class: "nav", attrs: { "aria-label": t.nav.label } });
-    for (const id of PAGES) {
+    const cards = this.settings.cards.map((id) => CARDS[id](() => this.navigate(id)));
+    this.pages.set("overview", {
+      el: h(
+        "section",
+        { class: "overview" },
+        cards.map((card) => card.el),
+      ),
+      update: (stats, history) => cards.forEach((card) => card.update(stats, history)),
+    });
+    for (const id of this.settings.cards) this.pages.set(id, DETAIL_PAGES[id]());
+
+    nav.classList.toggle("is-dense", this.pages.size > 6);
+    for (const id of this.pages.keys()) {
       const button = h("button", { class: "nav-btn", text: t.nav[id], attrs: { type: "button" } });
       button.addEventListener("click", () => this.navigate(id));
       this.navButtons.set(id, button);
       nav.append(button);
     }
-
-    const overview = h("section", { class: "overview" }, [
-      this.cards.cpu.el,
-      this.cards.memory.el,
-      this.cards.disk.el,
-      this.cards.network.el,
-    ]);
-    this.pages.set("overview", overview);
-    for (const [id, page] of Object.entries(this.details)) this.pages.set(id as PageId, page.el);
 
     this.settingsButton.innerHTML = GEAR_ICON;
     this.settingsButton.addEventListener("click", () => this.toggleSettings(true));
@@ -169,7 +171,7 @@ export class App {
         nav,
         h("span", { class: "grip drag-area", attrs: { title: t.drag } }),
       ])),
-      (this.main = h("main", { class: "pages" }, [...this.pages.values()])),
+      (this.main = h("main", { class: "pages" }, [...this.pages.values()].map((page) => page.el))),
       (this.bottombar = h("footer", { class: "bottombar drag-area" }, [
         this.footerInfo,
         this.settingsButton,
@@ -201,13 +203,13 @@ export class App {
 
   private navigate(id: PageId): void {
     this.current = id;
-    for (const [pageId, el] of this.pages) el.hidden = pageId !== id;
+    for (const [pageId, { el }] of this.pages) el.hidden = pageId !== id;
     for (const [pageId, button] of this.navButtons) {
       button.classList.toggle("is-active", pageId === id);
       button.setAttribute("aria-current", pageId === id ? "page" : "false");
     }
     const page = this.pages.get(id);
-    if (page) page.scrollTop = 0;
+    if (page) page.el.scrollTop = 0;
     void watchProcesses(id === "cpu" || id === "memory");
     if (this.stats) this.updatePage(this.stats);
     this.scheduleFit();
@@ -245,7 +247,7 @@ export class App {
     const page = this.pages.get(this.current);
     if (!page) return;
     const content =
-      this.topbar.offsetHeight + Math.min(page.scrollHeight, MAX_PAGE_HEIGHT) + this.bottombar.offsetHeight;
+      this.topbar.offsetHeight + Math.min(page.el.scrollHeight, MAX_PAGE_HEIGHT) + this.bottombar.offsetHeight;
     const height = this.settingsPanel.isOpen ? Math.max(content, this.settingsPanel.el.offsetHeight) : content;
     if (Math.abs(height - this.windowHeight) < 1) return;
     this.windowHeight = height;
@@ -263,45 +265,7 @@ export class App {
 
   /** Sadece görünen sayfa güncellenir; diğerleri açıldıklarında son veriyle dolar. */
   private updatePage(stats: SystemStats): void {
-    if (this.current === "overview") this.updateOverview(stats);
-    else this.details[this.current].update(stats, this.history);
-  }
-
-  private updateOverview({ cpu, memory, disks, networks }: SystemStats): void {
-    this.cards.cpu.update(
-      formatPercent(cpu.global_usage),
-      t.average(formatFrequency(cpu.average_frequency)),
-      this.history.get("cpu"),
-      cpu.global_usage,
-    );
-
-    this.cards.memory.update(
-      formatPercent(memory.ram_usage),
-      `${formatBytes(memory.used_ram)} / ${formatBytes(memory.total_ram)}`,
-      this.history.get("ram"),
-      memory.ram_usage,
-    );
-
-    const disk = disks.find((d) => d.is_system) ?? disks[0];
-    if (disk) {
-      this.cards.disk.update(
-        formatPercent(disk.usage),
-        `${disk.mount_point.replace(/\\$/, "")} · ${t.free(formatBytes(disk.available_space))}`,
-        [],
-        disk.usage,
-      );
-    }
-
-    const net = networks.at(0);
-    if (net) {
-      this.cards.network.update(
-        `↓ ${formatSpeed(net.download_speed)}`,
-        `↑ ${formatSpeed(net.upload_speed)} · ${net.name}`,
-        this.history.get(`down:${net.name}`),
-      );
-    } else {
-      this.cards.network.update("–", t.noConnection, []);
-    }
+    this.pages.get(this.current)?.update(stats, this.history);
   }
 
   /** Kaydırıcı sürüklenirken her adımda diske yazmamak için kısa süre bekler. */
@@ -311,11 +275,14 @@ export class App {
   }
 
   private async save(): Promise<void> {
-    const applied = await saveSettings(this.settings);
-    if (applied.locale !== locale) {
-      setLocale(applied.locale);
-      this.rebuild();
-    }
+    const { settings } = this;
+    const applied = await saveSettings(settings);
+    // Bu arada başka bir ayar değiştiyse onun kaydı arayüzü yeniler
+    if (this.settings !== settings) return;
+    const shown = [...this.navButtons.keys()].filter((id) => id !== "overview");
+    if (applied.locale === locale && shown.join() === settings.cards.join()) return;
+    setLocale(applied.locale);
+    this.rebuild();
   }
 
   private updateSettings(settings: Settings): void {

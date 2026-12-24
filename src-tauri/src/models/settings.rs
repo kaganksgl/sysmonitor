@@ -1,4 +1,4 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::utils::{locale::Language, window_effects::BlurLevel};
@@ -13,6 +13,27 @@ const TRANSPARENCY_MAX: u64 = 85;
 pub const MIN_INTERVAL_MS: u64 = 500;
 pub const MAX_INTERVAL_MS: u64 = 10_000;
 
+/// Ana sayfada gösterilebilen kartlar. Sıraları ekrandaki sıradır.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Card {
+    Cpu,
+    Memory,
+    Disk,
+    Network,
+    Gpu,
+    Battery,
+}
+
+const ALL_CARDS: [Card; 6] = [
+    Card::Cpu,
+    Card::Memory,
+    Card::Disk,
+    Card::Network,
+    Card::Gpu,
+    Card::Battery,
+];
+
 /// Kullanıcının ayarlar panelinden değiştirebildiği her şey.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -26,6 +47,8 @@ pub struct Settings {
     /// Açıkken widget sürüklenemez
     pub position_locked: bool,
     pub language: Language,
+    /// Gösterilen kartlar; en az bir tane
+    pub cards: Vec<Card>,
 }
 
 impl Default for Settings {
@@ -37,6 +60,7 @@ impl Default for Settings {
             refresh_interval: 1_000,
             position_locked: false,
             language: Language::Auto,
+            cards: vec![Card::Cpu, Card::Memory, Card::Disk, Card::Network],
         }
     }
 }
@@ -66,8 +90,19 @@ impl Settings {
                 .as_bool()
                 .unwrap_or(default.position_locked),
             language: read(&value["language"]).unwrap_or(default.language),
+            cards: read_cards(&value["cards"]).unwrap_or(default.cards),
         }
     }
+}
+
+/// Tanınmayan ve yinelenen kartları atlar, ekrandaki sıraya koyar.
+fn read_cards(value: &Value) -> Option<Vec<Card>> {
+    let chosen: Vec<Card> = value.as_array()?.iter().filter_map(read).collect();
+    let cards: Vec<Card> = ALL_CARDS
+        .into_iter()
+        .filter(|card| chosen.contains(card))
+        .collect();
+    (!cards.is_empty()).then_some(cards)
 }
 
 fn read<T: serde::de::DeserializeOwned>(value: &Value) -> Option<T> {
@@ -88,6 +123,7 @@ mod tests {
             refresh_interval: 5_000,
             position_locked: true,
             language: Language::En,
+            cards: vec![Card::Gpu],
         };
         let json = serde_json::to_value(&settings).unwrap();
         assert_eq!(Settings::from_json(&json), settings);
@@ -116,6 +152,17 @@ mod tests {
                 ..Settings::default()
             }
         );
+    }
+
+    #[test]
+    fn cards_are_cleaned_up_and_never_empty() {
+        let cards = |value: Value| Settings::from_json(&json!({ "cards": value })).cards;
+        assert_eq!(
+            cards(json!(["battery", "cpu", "clock", "cpu", 7])),
+            [Card::Cpu, Card::Battery]
+        );
+        assert_eq!(cards(json!([])), Settings::default().cards);
+        assert_eq!(cards(json!(["clock"])), Settings::default().cards);
     }
 
     #[test]

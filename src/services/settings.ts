@@ -6,6 +6,10 @@ import type { ThemeId } from "./themes";
 
 export type LanguageSetting = "auto" | Locale;
 
+/** Kartlar ve detay sayfaları; ekrandaki sırayla */
+export const CARD_IDS = ["cpu", "memory", "disk", "network", "gpu", "battery"] as const;
+export type CardId = (typeof CARD_IDS)[number];
+
 /** Rust'taki `Settings` yapısının karşılığı (src-tauri/src/models/settings.rs) */
 export interface Settings {
   theme: ThemeId;
@@ -15,8 +19,9 @@ export interface Settings {
   /** Ölçümler arası süre, milisaniye */
   refreshInterval: number;
   /** Açıkken widget sürüklenemez */
-  positionLocked: boolean;
-  language: LanguageSetting;
+  positionLocked: boolean;  language: LanguageSetting;
+  /** Ana sayfada gösterilen kartlar */
+  cards: CardId[];
 }
 
 /** Rust'ın denetleyip uyguladığı ayarlar ve gerçekte kullanılan dil */

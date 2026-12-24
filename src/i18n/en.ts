@@ -1,6 +1,6 @@
 import type { BlurLevel, InterfaceType } from "../types/system";
 import type { ThemeId } from "../services/themes";
-import type { LanguageSetting } from "../services/settings";
+import type { CardId, LanguageSetting } from "../services/settings";
 
 const blurLevels: Record<BlurLevel, string> = { off: "Off", light: "Light", strong: "Strong" };
 
@@ -28,8 +28,17 @@ const themes: Record<ThemeId, string> = {
   night: "Night",
 };
 
+const cardNames: Record<CardId, string> = {
+  cpu: "CPU",
+  memory: "RAM",
+  disk: "Disk",
+  network: "Network",
+  gpu: "GPU",
+  battery: "Battery",
+};
+
 export const en = {
-  nav: { label: "Pages", overview: "All", cpu: "CPU", memory: "RAM", disk: "Disk", network: "Net" },
+  nav: { label: "Pages", overview: "All", cpu: "CPU", memory: "RAM", disk: "Disk", network: "Net", gpu: "GPU", battery: "Power" },
   drag: "Drag to move",
   cardHint: (name: string) => `${name} details`,
   monitorError: "System data can't be read. Trying again…",
@@ -60,7 +69,19 @@ export const en = {
   write: "Write",
 
   download: "Download",
-  upload: "Upload",
+  upload: "Upload",  dedicatedMemory: "Dedicated memory",
+  sharedMemory: "Shared memory",
+  noGpu: "No graphics card found",
+
+  charging: "Charging",
+  pluggedIn: "Plugged in",
+  onBattery: "On battery",
+  noBattery: "No battery",
+  batteryState: "Status",
+  batteryRemaining: "Time left",
+  uptime: "Running for",
+  duration: { day: "d", hour: "h", minute: "min" },
+
   received: "Total received",
   sent: "Total sent",
   interfaceTypes,
@@ -72,8 +93,9 @@ export const en = {
   done: "Done",
   transparency: "Transparency",
   blur: "Blur",
-  blurLevels,
-  theme: "Colour theme",
+  blurLevels,  theme: "Colour theme",
+  cards: "Cards",
+  cardNames,
   themes,
   refreshRate: "Refresh every",
   seconds: (value: number) => `${value} s`,

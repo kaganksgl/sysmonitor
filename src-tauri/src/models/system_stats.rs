@@ -3,8 +3,10 @@ use serde::Serialize;
 use crate::monitoring::{
     cpu::{CpuInfo, CpuStats},
     disk::DiskStats,
+    gpu::GpuStats,
     memory::MemoryStats,
     network::InterfaceStats,
+    power::BatteryStats,
     process::TopProcesses,
 };
 
@@ -16,6 +18,11 @@ pub struct SystemStats {
     pub cpu: CpuStats,
     pub memory: MemoryStats,
     pub disks: Vec<DiskStats>,
+    pub gpus: Vec<GpuStats>,
+    /// Pili olmayan bilgisayarlarda boştur
+    pub battery: Option<BatteryStats>,
+    /// Bilgisayarın açık kaldığı süre (saniye)
+    pub uptime_secs: u64,
     pub networks: Vec<InterfaceStats>,
     /// Yalnızca arayüz istediğinde (CPU ve RAM sayfaları açıkken) doludur
     pub processes: Option<TopProcesses>,

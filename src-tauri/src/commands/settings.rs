@@ -1,12 +1,14 @@
 use serde::Serialize;
 use serde_json::Value;
+use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Manager, State};
 
 use crate::{
-    models::settings::Settings,
+    models::settings::{Card, Settings},
     services::{
-        monitoring_service::RefreshInterval, settings_service::SettingsStore, tray_service,
-        window_service,
+        monitoring_service::{RefreshInterval, Wanted},
+        settings_service::SettingsStore,
+        tray_service, window_service,
     },
     utils::{locale::Locale, window_effects},
 };
@@ -44,12 +46,20 @@ pub fn save_settings(app: AppHandle, settings: Value) -> Result<AppliedSettings,
     if settings.blur != previous.blur {
         apply_blur(&app, &settings)?;
     }
-    app.state::<RefreshInterval>()
-        .set(settings.refresh_interval);
+    apply_measuring(&app, &settings);
     if settings.language != previous.language {
         tray_service::set_locale(&app, settings.language.locale());
     }
     Ok(settings.into())
+}
+
+/// Ölçüm sıklığını ve hangi isteğe bağlı ölçümlerin yapılacağını ayarlara göre belirler.
+pub fn apply_measuring(app: &AppHandle, settings: &Settings) {
+    app.state::<RefreshInterval>()
+        .set(settings.refresh_interval);
+    app.state::<Wanted>()
+        .gpu
+        .store(settings.cards.contains(&Card::Gpu), Ordering::Relaxed);
 }
 
 /// Pencerenin arkasındaki blur efektini ayarlara göre uygular.

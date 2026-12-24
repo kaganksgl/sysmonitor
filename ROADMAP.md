@@ -29,9 +29,9 @@ What has to change before sysmonitor can be handed to other people. Each item is
       (widget, tray menu and notifications).
 - [x] **B2. History graphs** of the last 60 measurements on the cards and detail pages.
 - [x] **B3. Top processes** by CPU and by memory on those pages.
-- [ ] **B4. GPU** usage and memory.
-- [ ] **B5. Battery and uptime.** Battery is only offered on computers that have one.
-- [ ] **B6. Choose the cards** shown on the overview.
+- [x] **B4. GPU** usage and memory.
+- [x] **B5. Battery and uptime.** Battery is only offered on computers that have one.
+- [x] **B6. Choose the cards** shown on the overview.
 - [ ] **B7. High-usage alerts** as Windows notifications (off by default).
 - [ ] **B8. About section** with version, project page and a link to new releases.
 

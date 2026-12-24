@@ -1,4 +1,4 @@
-import { locale } from "../i18n";
+import { locale, t } from "../i18n";
 
 const UNITS = ["B", "KB", "MB", "GB", "TB"];
 
@@ -45,4 +45,14 @@ export function formatPercent(value: number, digits = 0): string {
 /** MHz → "1.53 GHz" ya da "700 MHz" */
 export function formatFrequency(mhz: number): string {
   return mhz >= 1000 ? `${formatNumber(mhz / 1000, 2)} GHz` : `${formatNumber(mhz)} MHz`;
+}
+
+/** Saniye → en büyük iki birim: "3 d 4 h", "2 h 5 min", "12 min" */
+export function formatDuration(seconds: number): string {
+  const { day, hour, minute } = t.duration;
+  const minutes = Math.floor(seconds / 60);
+  const [d, h, m] = [Math.floor(minutes / 1440), Math.floor(minutes / 60) % 24, minutes % 60];
+  if (d > 0) return `${d} ${day} ${h} ${hour}`;
+  if (h > 0) return `${h} ${hour} ${m} ${minute}`;
+  return `${m} ${minute}`;
 }
