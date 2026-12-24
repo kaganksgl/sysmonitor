@@ -4,6 +4,7 @@
 
 - Mini mode: a single line with the values of your cards, switched with the button next to the gear
 - Four sizes, from 85% to 150%
+- One-click updates: the widget downloads the new version, checks its signature, installs it and restarts
 
 ## 1.2.0
 

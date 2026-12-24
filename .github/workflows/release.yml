@@ -29,8 +29,16 @@ jobs:
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
           test "v$version" = "$GITHUB_REF_NAME" || { echo "Cargo.toml says $version, tag is $GITHUB_REF_NAME"; exit 1; }
 
+      - name: Check that the signing key is set
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: test -n "$KEY" || { echo "Repository secret TAURI_SIGNING_PRIVATE_KEY is missing"; exit 1; }
+
       - run: npm ci
-      - run: npx tauri build -- --locked
+      - run: npx tauri build --config src-tauri/tauri.release.conf.json -- --locked
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
 
       - name: Create the draft release
         env:
@@ -39,6 +47,10 @@ jobs:
           version=${GITHUB_REF_NAME#v}
           awk -v v="$version" '/^## /{on=index($0, "## " v)==1; next} on' CHANGELOG.md > notes.md
           cd src-tauri/target/release/bundle/nsis
-          sha256sum *-setup.exe > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" *-setup.exe SHA256SUMS.txt \
+          installer="sysmonitor_${version}_x64-setup.exe"
+          sha256sum "$installer" > SHA256SUMS.txt
+          # Installed widgets read this file to find and verify the update
+          node "$GITHUB_WORKSPACE/scripts/latest-json.mjs" "$version" "$installer" \
+            "$GITHUB_WORKSPACE/notes.md" "$GITHUB_REPOSITORY" > latest.json
+          gh release create "$GITHUB_REF_NAME" "$installer" SHA256SUMS.txt latest.json \
             --draft --title "sysmonitor $version" --notes-file "$GITHUB_WORKSPACE/notes.md"

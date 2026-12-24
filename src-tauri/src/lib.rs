@@ -35,6 +35,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
@@ -56,6 +57,7 @@ pub fn run() {
             commands::app::quit_app,
             commands::app::get_version,
             commands::app::get_update,
+            commands::app::install_update,
             commands::app::open_link,
         ])
         .setup(|app| {

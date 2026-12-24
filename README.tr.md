@@ -31,12 +31,12 @@ Windows 11'de (64 bit) geliştirildi ve denendi. Windows 10'da da çalışması 
 - **Taşımak için** üst ya da alt kenarından sürükle. Yerini hatırlar.
 - **Bir karta tıklayınca** sayfası açılır. Grafiğin üzerine gelince o andaki değeri okursun. `Esc` geri döner.
 - **Mini mod:** dişlinin yanındaki oklar widget'ı tek satıra küçültür ve geri açar.
-- **Ayarlar** sağ alttaki dişli simgesindedir.
+- **Ayarlar** sağ alttaki dişli simgesindedir. Dişlinin üstündeki nokta yeni sürüm olduğunu gösterir; tek tıkla kurulur.
 - **Tepsi simgesi** (saatin yanında): tıklayınca widget'ı gösterir ya da gizler; sağ tıkta konumu sıfırlama, Windows ile başlatma ve çıkış vardır.
 
 ## Gizlilik
 
-sysmonitor hiçbir şey toplamaz, senin ya da bilgisayarın hakkında veri göndermez. Kurduğu tek bağlantı, günde bir GitHub'a son sürümün numarasını sormaktır; bir şey indirmez ve ayarlardaki **Yeni sürümleri denetle** ile kapatılabilir. Hakkında bölümündeki bağlantılar tarayıcında açılır. Pencereyi, Microsoft'un sürdürdüğü bir Windows bileşeni olan Edge WebView2 çizer; bilgisayarda yoksa kurulum onu Microsoft'tan indirir. Ayarlar `%APPDATA%\com.kagan.sysmonitor`, günlükler `%LOCALAPPDATA%\com.kagan.sysmonitor\logs` klasöründedir.
+sysmonitor hiçbir şey toplamaz, senin ya da bilgisayarın hakkında veri göndermez. Yalnızca GitHub'a bağlanır: günde bir son sürümü sorar, bu ayarlardaki **Yeni sürümleri denetle** ile kapatılabilir. Güncellemeyi yalnızca sen düğmeye basınca indirir ve ancak imzası gerçekse kurar. Hakkında bölümündeki bağlantılar tarayıcında açılır. Pencereyi, Microsoft'un sürdürdüğü bir Windows bileşeni olan Edge WebView2 çizer; bilgisayarda yoksa kurulum onu Microsoft'tan indirir. Ayarlar `%APPDATA%\com.kagan.sysmonitor`, günlükler `%LOCALAPPDATA%\com.kagan.sysmonitor\logs` klasöründedir.
 
 ## Bilmekte fayda var
 

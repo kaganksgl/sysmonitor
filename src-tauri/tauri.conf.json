@@ -33,9 +33,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "nsis"
-    ],
+    "targets": ["nsis"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -52,11 +50,18 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": [
-          "English",
-          "Turkish"
-        ],
+        "languages": ["English", "Turkish"],
         "displayLanguageSelector": false
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/kaganksgl/sysmonitor/releases/latest/download/latest.json"],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDM1REY0NUFCMzA5MERCQ0YKUldUUDI1QXdxMFhmTmFtV2UxOWQ5azlGb2V6OTBibnVTZitrSGx1RDl1KzBhZ09QSFFoYzJFZ3oK",
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

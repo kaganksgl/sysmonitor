@@ -512,6 +512,16 @@
   cursor: pointer;
 }
 
+/* İndirirken düğmenin kendisi ilerleme çubuğu olur */
+.update-btn.is-busy {
+  background:
+    linear-gradient(90deg, rgb(var(--accent) / 0.45), rgb(var(--accent) / 0.45)) 0 0 / var(--progress, 0%)
+      100% no-repeat,
+    var(--track);
+  color: var(--text);
+  cursor: progress;
+}
+
 .icon-btn:hover {
   background: var(--card-bg);
   color: var(--text);

@@ -59,6 +59,16 @@ export function onUpdateAvailable(callback: (version: string) => void): Promise<
   return listen<string>("update-available", (event) => callback(event.payload));
 }
 
+/** Yeni sürümü indirip kurar. Başarılı olursa uygulama kapanıp yeni sürümle açılır. */
+export function installUpdate(): Promise<void> {
+  return invoke("install_update");
+}
+
+/** İndirme ilerledikçe 0–100 arası yüzdeyle çağrılır. */
+export function onUpdateProgress(callback: (percent: number) => void): Promise<UnlistenFn> {
+  return listen<number>("update-progress", (event) => callback(event.payload));
+}
+
 /** Adresler Rust tarafındadır (src-tauri/src/commands/app.rs) */
 export type Link = "project" | "releases" | "logs";
 

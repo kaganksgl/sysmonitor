@@ -14,6 +14,7 @@ import type { BlurLevel } from "../types/system";
 import { h, setText } from "../utils/dom";
 import { formatPercent } from "../utils/format";
 import { CheckGroup, RadioGroup, Toggle } from "./controls";
+import { UpdateButton } from "./UpdateButton";
 
 const BLUR_LEVELS: BlurLevel[] = ["off", "light", "strong"];
 const LINKS: Link[] = ["releases", "project", "logs"];
@@ -90,7 +91,7 @@ export class SettingsPanel {
     (checkUpdates) => this.change({ checkUpdates }),
     t.checkUpdatesHint,
   );
-  private updateButton = h("button", { class: "update-btn", attrs: { type: "button" } });
+  private update = new UpdateButton();
   private autostart: Toggle;
 
   constructor(
@@ -104,11 +105,8 @@ export class SettingsPanel {
     const quitButton = h("button", { class: "text-btn is-danger", text: t.quit, attrs: { type: "button" } });
     quitButton.addEventListener("click", () => callbacks.onQuit());
 
-    this.updateButton.hidden = true;
-    this.updateButton.addEventListener("click", () => void openLink("releases").catch(() => undefined));
-
     this.body = h("div", { class: "settings-body" }, [
-      this.updateButton,
+      this.update.el,
       h("div", { class: "setting" }, [
         h("div", { class: "setting-line" }, [
           h("span", { class: "setting-label", text: t.transparency }),
@@ -176,10 +174,13 @@ export class SettingsPanel {
     this.autostart.set(enabled);
   }
 
-  /** Yeni sürüm bulununca panelin en üstünde indirme sayfasına giden düğme çıkar. */
+  /** Yeni sürüm bulununca panelin en üstünde güncelleme düğmesi çıkar. */
   setUpdate(version: string): void {
-    setText(this.updateButton, `${t.updateAvailable(version)} ↗`);
-    this.updateButton.hidden = false;
+    this.update.offer(version);
+  }
+
+  setUpdateProgress(percent: number): void {
+    this.update.progress(percent);
   }
 
   private change(patch: Partial<Settings>): void {

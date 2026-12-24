@@ -18,6 +18,7 @@ import {
   onMonitorError,
   onStats,
   onUpdateAvailable,
+  onUpdateProgress,
   quitApp,
   setAutostart,
   watchProcesses,
@@ -131,6 +132,7 @@ export class App {
     this.listen(onStats((stats) => this.update(stats)));
     this.listen(onMonitorError(() => setText(this.footerInfo, t.monitorError)));
     this.listen(onUpdateAvailable((version) => this.showUpdate(version)));
+    this.listen(onUpdateProgress((percent) => this.settingsPanel.setUpdateProgress(percent)));
     void getUpdate().then((version) => version && this.showUpdate(version));
     void getAutostart().then((enabled) => this.settingsPanel.setAutostart(enabled));
     const latest = await getLatestStats();

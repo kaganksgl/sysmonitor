@@ -1,7 +1,10 @@
 use serde::Deserialize;
 use tauri::{AppHandle, Manager, State};
 
-use crate::services::{tray_service, update_service::AvailableUpdate};
+use crate::services::{
+    tray_service,
+    update_service::{self, AvailableUpdate},
+};
 
 /// Widget Windows açılışında başlıyor mu?
 #[tauri::command]
@@ -30,6 +33,12 @@ pub fn get_version(app: AppHandle) -> String {
 #[tauri::command]
 pub fn get_update(update: State<'_, AvailableUpdate>) -> Option<String> {
     update.0.lock().ok().and_then(|slot| slot.clone())
+}
+
+/// Yeni sürümü indirip kurar; başarılı olursa uygulama yeniden başlar.
+#[tauri::command]
+pub async fn install_update(app: AppHandle) -> Result<(), String> {
+    update_service::install(&app).await
 }
 
 /// "Hakkında" bölümünden açılabilen yerler. Arayüz adres gönderemez, yalnızca bunları seçebilir.
