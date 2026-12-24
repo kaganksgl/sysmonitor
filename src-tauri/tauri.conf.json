@@ -45,8 +45,12 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "shortDescription": "Masaüstünde duran sistem izleme widgetı",
-    "copyright": "MIT License",
+    "shortDescription": "Desktop system monitor widget",
+    "copyright": "Copyright (c) 2026 sysmonitor contributors",
+    "publisher": "kaganksgl",
+    "license": "MIT",
+    "homepage": "https://github.com/kaganksgl/sysmonitor",
+    "category": "Utility",
     "windows": {
       "nsis": {
         "installMode": "currentUser",

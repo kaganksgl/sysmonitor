@@ -134,8 +134,8 @@ export class App {
     settingsButton.innerHTML = GEAR_ICON;
     settingsButton.addEventListener("click", () => this.toggleSettings(!this.settingsPanel.isOpen));
 
-    // Sürüklenebilir alanlar "drag-area" sınıfıyla işaretlenir; kilit açıkken
-    // applyLock() bunlara Tauri'nin data-tauri-drag-region özniteliğini ekler.
+    // Sürüklenebilir alanlar "drag-area" sınıfıyla işaretlenir; kilit kapalıyken
+    // applyLock() bunlara Tauri'nin data-tauri-drag-region özniteliğini ekler, açıkken kaldırır.
     const widget = h("div", { class: "widget" }, [
       (this.topbar = h("header", { class: "topbar drag-area" }, [
         nav,

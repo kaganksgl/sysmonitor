@@ -5,7 +5,7 @@ What has to change before sysmonitor can be handed to other people. Each item is
 
 ## A. Fix
 
-- [ ] **A1. Project clean-up.** Two empty `format.rs` files, `authors = ["you"]`, a 0-byte favicon,
+- [x] **A1. Project clean-up.** Two empty `format.rs` files, `authors = ["you"]`, a 0-byte favicon,
       "MIT License" in the copyright field, a comment that says the opposite of the code.
 - [ ] **A2. Security hardening.** No Content-Security-Policy is set, the whole Tauri API is exposed on
       `window`, and the page holds permissions it never uses.
@@ -20,7 +20,7 @@ What has to change before sysmonitor can be handed to other people. Each item is
 - [ ] **A8. Network type is guessed from the name.** A VirtualBox adapter called "Ethernet 2" shows as wired, and
       renamed or localised adapters are "Unknown". Ask Windows instead.
 - [ ] **A9. Assumes Windows is on C:.** Use the real system drive.
-- [ ] **A10. Accessibility.** Arrow keys in option groups, readable contrast in every theme, focus kept out of the
+- [x] **A10. Accessibility.** Arrow keys in option groups, readable contrast in every theme, focus kept out of the
       closed settings panel, reduced motion.
 
 ## B. Add

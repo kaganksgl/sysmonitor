@@ -2,11 +2,10 @@
 name = "sysmonitor"
 version = "0.1.0"
 license = "MIT"
-description = "System monitor built with Tauri"
-authors = ["you"]
+description = "Desktop system monitor widget for Windows"
+authors = ["kaganksgl"]
+repository = "https://github.com/kaganksgl/sysmonitor"
 edition = "2024"
-
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
 # The `_lib` suffix may seem redundant but it is necessary
