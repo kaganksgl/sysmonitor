@@ -13,7 +13,7 @@ What has to change before sysmonitor can be handed to other people. Each item is
       number belongs) reaches the UI and Rust unchecked. Validate every field, and add automated tests.
 - [x] **A4. The window can leave the screen.** Detail pages grow downwards past the bottom edge; nothing
       happens when a monitor is unplugged or the resolution/scale changes while running.
-- [ ] **A5. Win+D hides the widget.** A desktop widget must stay visible when the desktop is shown.
+- [x] **A5. Win+D hides the widget.** A desktop widget must stay visible when the desktop is shown.
 - [ ] **A6. Work is wasted while hidden.** Measuring and drawing continue when the widget is hidden from the tray.
 - [ ] **A7. Failures are invisible.** If measuring cannot start, the widget shows dashes forever and the error
       goes to a console that does not exist in the release build. Show it, and write a log file.

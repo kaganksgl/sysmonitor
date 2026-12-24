@@ -26,7 +26,8 @@ pub fn save_settings(app: AppHandle, settings: Value) -> Result<Settings, String
     if settings.blur != previous.blur {
         apply_blur(&app, &settings)?;
     }
-    app.state::<RefreshInterval>().set(settings.refresh_interval);
+    app.state::<RefreshInterval>()
+        .set(settings.refresh_interval);
     Ok(settings)
 }
 
@@ -35,6 +36,5 @@ pub fn apply_blur(app: &AppHandle, settings: &Settings) -> Result<(), String> {
     let Some(window) = window_service::main_window(app) else {
         return Ok(());
     };
-    let hwnd = window.hwnd().map_err(|err| err.to_string())?;
-    window_effects::apply_blur(hwnd.0, settings.blur)
+    window_effects::apply_blur(&window, settings.blur)
 }

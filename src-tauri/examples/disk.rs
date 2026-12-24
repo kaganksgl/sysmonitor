@@ -23,7 +23,10 @@ fn main() {
             println!("File System:     {}", disk.file_system);
             println!("Total Capacity:  {:>10.2} GB", disk.total_space as f64 / GB);
             println!("Used Space:      {:>10.2} GB", disk.used_space as f64 / GB);
-            println!("Available Space: {:>10.2} GB", disk.available_space as f64 / GB);
+            println!(
+                "Available Space: {:>10.2} GB",
+                disk.available_space as f64 / GB
+            );
             println!("Usage:           {:>10.2} %", disk.usage);
             println!("Read Speed:      {:>10.2} MB/s", disk.read_speed / MB);
             println!("Write Speed:     {:>10.2} MB/s", disk.write_speed / MB);

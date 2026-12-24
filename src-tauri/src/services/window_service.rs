@@ -21,14 +21,15 @@ use windows_sys::Win32::{
         Shell::{DefSubclassProc, SetWindowSubclass},
         WindowsAndMessaging::{
             GWL_EXSTYLE, SPI_SETWORKAREA, STYLESTRUCT, SWP_NOACTIVATE, SWP_NOZORDER, SetWindowPos,
-            WM_DISPLAYCHANGE, WM_DPICHANGED, WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE, WM_SETTINGCHANGE,
-            WM_STYLECHANGING, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
+            WINDOWPOS, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE,
+            WM_SETTINGCHANGE, WM_STYLECHANGING, WM_WINDOWPOSCHANGING, WS_EX_APPWINDOW,
+            WS_EX_TOOLWINDOW,
         },
     },
 };
 
 use crate::{
-    services::settings_service::SettingsStore,
+    services::{desktop_service, settings_service::SettingsStore},
     utils::{
         placement::{WorkArea, place},
         window_effects,
@@ -74,8 +75,7 @@ pub fn init(app: &AppHandle) -> tauri::Result<()> {
     let hwnd = window.hwnd()?.0;
     unsafe { SetWindowSubclass(hwnd, Some(window_proc), 1, 0) };
     hide_from_alt_tab(hwnd);
-    window_effects::round_corners(hwnd);
-    Ok(())
+    window_effects::round_corners(&window)
 }
 
 pub fn main_window(app: &AppHandle) -> Option<WebviewWindow> {
@@ -224,6 +224,13 @@ unsafe extern "system" fn window_proc(
         WM_EXITSIZEMOVE => drag_finished(),
         WM_DISPLAYCHANGE | WM_DPICHANGED => display_changed(),
         WM_SETTINGCHANGE if wparam == SPI_SETWORKAREA as usize => display_changed(),
+        // Tıklanınca da dahil, widget hiçbir zaman diğer pencerelerin önüne geçmez
+        WM_WINDOWPOSCHANGING => {
+            let position = unsafe { &mut *(lparam as *mut WINDOWPOS) };
+            if position.flags & SWP_NOZORDER == 0 {
+                position.hwndInsertAfter = desktop_service::insert_after(hwnd);
+            }
+        }
         // Tauri pencere stilini her değiştirdiğinde "araç penceresi" stili korunur;
         // böylece widget Alt+Tab'da ve görev çubuğunda görünmez
         WM_STYLECHANGING if wparam as i32 == GWL_EXSTYLE => {

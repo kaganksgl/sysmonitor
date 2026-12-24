@@ -30,10 +30,19 @@ fn main() {
         for iface in &interfaces {
             println!("Interface Name:    {}", iface.name);
             println!("Interface Type:    {}", iface.interface_type);
-            println!("Download Speed:    {}/s", format_bytes(iface.download_speed));
+            println!(
+                "Download Speed:    {}/s",
+                format_bytes(iface.download_speed)
+            );
             println!("Upload Speed:      {}/s", format_bytes(iface.upload_speed));
-            println!("Total Received:    {}", format_bytes(iface.total_received as f64));
-            println!("Total Transmitted: {}", format_bytes(iface.total_transmitted as f64));
+            println!(
+                "Total Received:    {}",
+                format_bytes(iface.total_received as f64)
+            );
+            println!(
+                "Total Transmitted: {}",
+                format_bytes(iface.total_transmitted as f64)
+            );
             println!();
         }
 

@@ -114,7 +114,11 @@ pub fn is_autostart_enabled(app: &AppHandle) -> bool {
 /// gerçek duruma göre günceller. Gerçekte uygulanan durumu döndürür.
 pub fn set_autostart(app: &AppHandle, enabled: bool) -> Result<bool, String> {
     let launcher = app.autolaunch();
-    let result = if enabled { launcher.enable() } else { launcher.disable() };
+    let result = if enabled {
+        launcher.enable()
+    } else {
+        launcher.disable()
+    };
 
     let actual = is_autostart_enabled(app);
     if let Some(item) = app.try_state::<AutostartMenuItem>() {

@@ -83,8 +83,20 @@ fn keep_inside(start: i32, length: i32, area_start: i32, area_length: i32) -> i3
 mod tests {
     use super::*;
 
-    const MAIN: WorkArea = WorkArea { x: 0, y: 0, width: 1920, height: 1040, scale: 1.0 };
-    const LEFT_HIDPI: WorkArea = WorkArea { x: -2560, y: 0, width: 2560, height: 1400, scale: 1.5 };
+    const MAIN: WorkArea = WorkArea {
+        x: 0,
+        y: 0,
+        width: 1920,
+        height: 1040,
+        scale: 1.0,
+    };
+    const LEFT_HIDPI: WorkArea = WorkArea {
+        x: -2560,
+        y: 0,
+        width: 2560,
+        height: 1400,
+        scale: 1.5,
+    };
     const SIZE: (f64, f64) = (260.0, 200.0);
 
     fn at(anchor: Option<(i32, i32)>, size: (f64, f64), areas: &[WorkArea]) -> (i32, i32) {

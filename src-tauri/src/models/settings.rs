@@ -107,7 +107,10 @@ mod tests {
         }));
         assert_eq!(
             settings,
-            Settings { position_locked: true, ..Settings::default() }
+            Settings {
+                position_locked: true,
+                ..Settings::default()
+            }
         );
     }
 

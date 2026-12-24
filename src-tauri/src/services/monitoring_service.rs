@@ -99,10 +99,8 @@ pub fn start(app: AppHandle) {
             let started = Instant::now();
             let stats = service.snapshot();
 
-            if let Some(latest) = app.try_state::<LatestStats>() {
-                if let Ok(mut slot) = latest.0.lock() {
-                    *slot = Some(stats.clone());
-                }
+            if let Ok(mut slot) = app.state::<LatestStats>().0.lock() {
+                *slot = Some(stats.clone());
             }
             // Pencere henüz hazır değilse olay kaybolur; bir sonraki ölçümde tekrar gönderilir
             let _ = app.emit(STATS_EVENT, &stats);

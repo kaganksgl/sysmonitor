@@ -33,7 +33,10 @@ impl SettingsStore {
                 position: read_position(&value["position"]),
             })
             .unwrap_or_default();
-        Self { path, data: Mutex::new(data) }
+        Self {
+            path,
+            data: Mutex::new(data),
+        }
     }
 
     pub fn settings(&self) -> Settings {
@@ -63,7 +66,9 @@ impl SettingsStore {
     }
 
     fn lock(&self) -> MutexGuard<'_, Stored> {
-        self.data.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+        self.data
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 }
 
@@ -92,7 +97,8 @@ mod tests {
     use super::*;
 
     fn temp_file(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("sysmonitor-test-{}-{name}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("sysmonitor-test-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir.join("settings.json")
     }
@@ -103,7 +109,10 @@ mod tests {
         let store = SettingsStore::load(path.clone());
         assert_eq!(store.position(), None);
 
-        let settings = Settings { theme: "mint".into(), ..Settings::default() };
+        let settings = Settings {
+            theme: "mint".into(),
+            ..Settings::default()
+        };
         store.set_settings(settings.clone()).unwrap();
         store.set_position(Some((-120, 40))).unwrap();
 

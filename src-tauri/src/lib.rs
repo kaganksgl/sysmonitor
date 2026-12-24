@@ -10,6 +10,7 @@ pub mod utils;
 use tauri::Manager;
 
 use services::{
+    desktop_service,
     monitoring_service::{self, LatestStats, RefreshInterval},
     settings_service::SettingsStore,
     tray_service,
@@ -44,10 +45,12 @@ pub fn run() {
         .setup(|app| {
             let store = SettingsStore::load(app.path().app_config_dir()?.join("settings.json"));
             let settings = store.settings();
-            app.state::<RefreshInterval>().set(settings.refresh_interval);
+            app.state::<RefreshInterval>()
+                .set(settings.refresh_interval);
             app.manage(store);
 
             window_service::init(app.handle())?;
+            desktop_service::init(app.handle());
             if let Err(err) = commands::settings::apply_blur(app.handle(), &settings) {
                 eprintln!("{err}");
             }

@@ -14,13 +14,21 @@ fn main() {
 
         println!("RAM");
         println!("  Total:     {:>8} MB", stats.total_ram / MB);
-        println!("  Used:      {:>8} MB ({:>6.2}%)", stats.used_ram / MB, stats.ram_usage);
+        println!(
+            "  Used:      {:>8} MB ({:>6.2}%)",
+            stats.used_ram / MB,
+            stats.ram_usage
+        );
         println!("  Available: {:>8} MB", stats.available_ram / MB);
 
         println!();
         println!("Swap");
         println!("  Total:     {:>8} MB", stats.total_swap / MB);
-        println!("  Used:      {:>8} MB ({:>6.2}%)", stats.used_swap / MB, stats.swap_usage);
+        println!(
+            "  Used:      {:>8} MB ({:>6.2}%)",
+            stats.used_swap / MB,
+            stats.swap_usage
+        );
         println!("  Free:      {:>8} MB", stats.free_swap / MB);
 
         println!();
