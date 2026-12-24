@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 - Always on top: keep the widget above your other windows
 - Keyboard shortcut of your choice that brings the widget to the front from anywhere and puts it away again
