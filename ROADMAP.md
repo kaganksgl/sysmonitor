@@ -41,7 +41,7 @@ What has to change before sysmonitor can be handed to other people. Each item is
 - [ ] **C2. Installer check:** install, run, start with Windows, upgrade, uninstall without leftovers.
 - [ ] **C3. Continuous integration:** type check, tests and lints on every push; a release workflow that builds the
       installer and prepares a draft release from a version tag.
-- [ ] **C4. Documentation:** English and Turkish README with screenshots, changelog, version 1.0.0.
+- [x] **C4. Documentation:** English and Turkish README with screenshots, changelog, version 1.0.0.
 
 ## Not planned
 

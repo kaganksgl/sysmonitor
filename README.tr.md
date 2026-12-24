@@ -1,0 +1,49 @@
+# sysmonitor
+
+[English](README.md)
+
+Bilgisayarının durumunu masaüstünde gösteren küçük bir Windows widget'ı: CPU, RAM, disk, ağ, GPU ve pil.
+
+![İki temada ana sayfa, GPU ve disk sayfaları](docs/screenshots.png)
+
+- Masaüstünde, pencerelerinin arkasında durur; Win+D'ye basınca da görünür kalır
+- Her bölüm için ayrı sayfa: son 60 ölçümün grafikleri, en çok CPU ve RAM kullanan programlar
+- 10 renk teması, ayarlanabilir saydamlık ve blur
+- Türkçe ve İngilizce
+- İsteğe bağlı bildirimler: CPU ya da RAM uzun süre yüksek kalınca, sistem sürücüsü dolmak üzereyken
+
+## Kurulum
+
+1. [Releases](https://github.com/kaganksgl/sysmonitor/releases) sayfasından `sysmonitor_…_x64-setup.exe` dosyasını indir.
+2. Çalıştır. Yalnızca senin kullanıcına kurulur, yönetici izni istemez.
+
+Kurulum dosyası ücretli bir sertifikayla imzalı olmadığı için Windows "Bilgisayarınızı korudu" uyarısı gösterebilir. Dosyayı yukarıdaki sayfadan indirdiysen **Ek bilgi → Yine de çalıştır**'ı seç. Dosyayı aynı sayfadaki `SHA256SUMS.txt` ile karşılaştırabilirsin:
+
+```powershell
+Get-FileHash .\sysmonitor_1.0.0_x64-setup.exe
+```
+
+Windows 11'de (64 bit) geliştirildi ve denendi. Windows 10'da da çalışması beklenir, orada pencere köşeleri düz görünür; bu denenmedi.
+
+## Kullanım
+
+- **Taşımak için** üst ya da alt kenarından sürükle. Yerini hatırlar.
+- **Bir karta tıklayınca** sayfası açılır. Grafiğin üzerine gelince o andaki değeri okursun. `Esc` geri döner.
+- **Ayarlar** sağ alttaki dişli simgesindedir.
+- **Tepsi simgesi** (saatin yanında): tıklayınca widget'ı gösterir ya da gizler; sağ tıkta konumu sıfırlama, Windows ile başlatma ve çıkış vardır.
+
+## Gizlilik
+
+sysmonitor kendisi hiçbir ağ bağlantısı kurmaz ve hiçbir yere veri göndermez. Hakkında bölümündeki bağlantılar tarayıcında açılır. Ayarlar `%APPDATA%\com.kagan.sysmonitor`, günlükler `%LOCALAPPDATA%\com.kagan.sysmonitor\logs` klasöründedir.
+
+## Bilmekte fayda var
+
+- **Blur kaydırıcı değil, üç seviyedir**, çünkü Windows blur şiddetini ayarlamaya izin vermez.
+- **Tam yükte CPU %100'ün altında kalabilir.** Düşük güçlü çekirdekleri olan işlemcilerde Windows bu çekirdekleri uyutur.
+- **Sıcaklık gösterilmez.** Windows bunu yalnızca yönetici olarak çalışan ya da kendi sürücüsü olan programlara verir.
+
+Geliştirme ve sürüm yayınlama adımları [İngilizce README](README.md#develop) içindedir.
+
+## Lisans
+
+[MIT](LICENSE)
