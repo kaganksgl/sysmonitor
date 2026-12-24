@@ -17,7 +17,7 @@ What has to change before sysmonitor can be handed to other people. Each item is
 - [x] **A6. Work is wasted while hidden.** Measuring and drawing continue when the widget is hidden from the tray.
 - [x] **A7. Failures are invisible.** If measuring cannot start, the widget shows dashes forever and the error
       goes to a console that does not exist in the release build. Show it, and write a log file.
-- [ ] **A8. Network type is guessed from the name.** A VirtualBox adapter called "Ethernet 2" shows as wired, and
+- [x] **A8. Network type is guessed from the name.** A VirtualBox adapter called "Ethernet 2" shows as wired, and
       renamed or localised adapters are "Unknown". Ask Windows instead.
 - [ ] **A9. Assumes Windows is on C:.** Use the real system drive.
 - [x] **A10. Accessibility.** Arrow keys in option groups, readable contrast in every theme, focus kept out of the
@@ -27,7 +27,7 @@ What has to change before sysmonitor can be handed to other people. Each item is
 
 - [x] **B1. English interface** next to Turkish: follows the Windows language, can be changed in settings
       (widget, tray menu and notifications).
-- [ ] **B2. History graphs** of the last 60 measurements on the cards and detail pages.
+- [x] **B2. History graphs** of the last 60 measurements on the cards and detail pages.
 - [ ] **B3. Top processes** by CPU and by memory on those pages.
 - [ ] **B4. GPU** usage and memory.
 - [ ] **B5. Battery and uptime.** Battery is only offered on computers that have one.

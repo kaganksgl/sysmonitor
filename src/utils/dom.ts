@@ -30,12 +30,13 @@ export function setText(el: Element, text: string): void {
  * kaybolanları siler, var olanları yerinde günceller. Böylece her saniye
  * DOM baştan kurulmaz.
  */
-export function syncList<T, R extends { el: HTMLElement; update(item: T): void }>(
+export function syncList<T, R extends { el: HTMLElement; update(item: T, context: C): void }, C = undefined>(
   container: HTMLElement,
   rows: Map<string, R>,
   items: T[],
   key: (item: T) => string,
   create: (item: T) => R,
+  ...[context]: C extends undefined ? [] : [context: C]
 ): void {
   const seen = new Set<string>();
   items.forEach((item, i) => {
@@ -46,7 +47,7 @@ export function syncList<T, R extends { el: HTMLElement; update(item: T): void }
       row = create(item);
       rows.set(k, row);
     }
-    row.update(item);
+    row.update(item, context as C);
     if (container.children[i] !== row.el) container.insertBefore(row.el, container.children[i] ?? null);
   });
   for (const [k, row] of rows) {

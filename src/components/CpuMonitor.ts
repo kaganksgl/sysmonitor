@@ -1,7 +1,9 @@
 import { t } from "../i18n";
 import type { CoreStats, SystemStats } from "../types/system";
+import type { History } from "../services/history";
 import { h, setText, syncList } from "../utils/dom";
 import { formatFrequency, formatPercent } from "../utils/format";
+import { Graph } from "./Graph";
 import { KeyValue, ProgressBar, sectionTitle } from "./parts";
 
 class CoreRow {
@@ -34,7 +36,7 @@ export class CpuMonitor {
   private arch = new KeyValue(t.architecture);
   private coreCount = new KeyValue(t.coreCount);
   private usageValue = h("span", { class: "big-value", text: "–" });
-  private usageBar = new ProgressBar();
+  private graph = new Graph({ max: 100, format: (v) => formatPercent(v, 1) });
   private avgFreq = new KeyValue(t.averageFrequency);
   private coreList = h("div", { class: "core-list" });
   private coreRows = new Map<string, CoreRow>();
@@ -43,7 +45,7 @@ export class CpuMonitor {
     this.el = h("section", { class: "page-body" }, [
       h("div", { class: "panel" }, [
         h("div", { class: "big-line" }, [h("span", { class: "big-label", text: t.usage }), this.usageValue]),
-        this.usageBar.el,
+        this.graph.el,
         this.avgFreq.el,
       ]),
       h("div", { class: "panel" }, [this.brand.el, this.vendor.el, this.arch.el, this.coreCount.el]),
@@ -52,7 +54,7 @@ export class CpuMonitor {
     ]);
   }
 
-  update(stats: SystemStats): void {
+  update(stats: SystemStats, history: History): void {
     const { cpu, cpu_info: info } = stats;
     this.brand.set(info.brand.trim());
     this.vendor.set(info.vendor_id);
@@ -60,7 +62,7 @@ export class CpuMonitor {
     this.coreCount.set(t.logicalCores(info.core_count));
 
     setText(this.usageValue, formatPercent(cpu.global_usage, 1));
-    this.usageBar.set(cpu.global_usage);
+    this.graph.update(history.get("cpu"));
     this.avgFreq.set(formatFrequency(cpu.average_frequency));
 
     syncList(this.coreList, this.coreRows, cpu.cores, (c) => String(c.index), (c) => new CoreRow(c));

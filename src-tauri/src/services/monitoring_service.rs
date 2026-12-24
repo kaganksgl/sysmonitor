@@ -74,7 +74,7 @@ impl MonitoringService {
             cpu,
             memory: MemoryMonitor::new()?,
             disk: DiskMonitor::new()?,
-            network: NetworkMonitor::new()?,
+            network: NetworkMonitor::new(),
         })
     }
 

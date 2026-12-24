@@ -9,8 +9,8 @@ const languages: Record<LanguageSetting, string> = { auto: "Auto", tr: "Türkçe
 const interfaceTypes: Record<InterfaceType, string> = {
   Wireless: "Wireless",
   Wired: "Wired",
+  Cellular: "Cellular",
   Virtual: "Virtual",
-  Loopback: "Loopback",
   Bluetooth: "Bluetooth",
   Unknown: "Unknown",
 };
@@ -62,6 +62,9 @@ export const en = {
   received: "Total received",
   sent: "Total sent",
   interfaceTypes,
+  noConnection: "No connection",
+
+  secondsAgo: (value: number) => (value === 0 ? "now" : `${value} s ago`),
 
   settings: "Settings",
   done: "Done",

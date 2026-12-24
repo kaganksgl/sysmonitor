@@ -1,10 +1,12 @@
 import { CpuMonitor } from "./components/CpuMonitor";
 import { DiskMonitor } from "./components/DiskMonitor";
 import { MemoryMonitor } from "./components/MemoryMonitor";
-import { NetworkMonitor, primaryInterface } from "./components/NetworkMonitor";
+import { NetworkMonitor } from "./components/NetworkMonitor";
+import { MIN_SPEED_SCALE } from "./components/parts";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { StatCard } from "./components/StatCard";
 import { locale, setLocale, t } from "./i18n";
+import { History } from "./services/history";
 import { applyAppearance, saveSettings, type Settings } from "./services/settings";
 import {
   getAutostart,
@@ -24,7 +26,7 @@ type PageId = "overview" | "cpu" | "memory" | "disk" | "network";
 
 interface DetailPage {
   el: HTMLElement;
-  update(stats: SystemStats): void;
+  update(stats: SystemStats, history: History): void;
 }
 
 const PAGES: PageId[] = ["overview", "cpu", "memory", "disk", "network"];
@@ -41,10 +43,12 @@ const GEAR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5
 interface ViewState {
   page: PageId;
   settingsScroll: number | null;
+  history: History;
 }
 
 export class App {
   private stats: SystemStats | null = null;
+  private history = new History();
   private current: PageId = "overview";
 
   private navButtons = new Map<PageId, HTMLButtonElement>();
@@ -57,10 +61,10 @@ export class App {
   };
 
   private cards = {
-    cpu: new StatCard(t.nav.cpu, () => this.navigate("cpu")),
-    memory: new StatCard(t.nav.memory, () => this.navigate("memory")),
+    cpu: new StatCard(t.nav.cpu, () => this.navigate("cpu"), { max: 100 }),
+    memory: new StatCard(t.nav.memory, () => this.navigate("memory"), { max: 100 }),
     disk: new StatCard(t.nav.disk, () => this.navigate("disk")),
-    network: new StatCard(t.nav.network, () => this.navigate("network"), { bar: false }),
+    network: new StatCard(t.nav.network, () => this.navigate("network"), { bar: false, minScale: MIN_SPEED_SCALE }),
   };
 
   private footerInfo = h("span", { class: "footer-info drag-area", attrs: { role: "status" } });
@@ -95,6 +99,7 @@ export class App {
   }
 
   async start(view?: ViewState): Promise<void> {
+    if (view) this.history = view.history;
     applyAppearance(this.settings);
     this.render();
     this.applyLock(this.settings.positionLocked);
@@ -129,6 +134,7 @@ export class App {
     this.closed.abort();
     const view = {
       page: this.current,
+      history: this.history,
       settingsScroll: this.settingsPanel.isOpen ? this.settingsPanel.scroll : null,
     };
     void new App(this.root, this.settings).start(view);
@@ -246,6 +252,7 @@ export class App {
 
   private update(stats: SystemStats): void {
     this.stats = stats;
+    this.history.push(stats);
     this.updatePage(stats);
     setText(this.footerInfo, shortCpuName(stats.cpu_info.brand));
     // Detay sayfalarında liste uzunluğu değişebilir (ör. disk takıldığında)
@@ -255,19 +262,21 @@ export class App {
   /** Sadece görünen sayfa güncellenir; diğerleri açıldıklarında son veriyle dolar. */
   private updatePage(stats: SystemStats): void {
     if (this.current === "overview") this.updateOverview(stats);
-    else this.details[this.current].update(stats);
+    else this.details[this.current].update(stats, this.history);
   }
 
   private updateOverview({ cpu, memory, disks, networks }: SystemStats): void {
     this.cards.cpu.update(
       formatPercent(cpu.global_usage),
       t.average(formatFrequency(cpu.average_frequency)),
+      this.history.get("cpu"),
       cpu.global_usage,
     );
 
     this.cards.memory.update(
       formatPercent(memory.ram_usage),
       `${formatBytes(memory.used_ram)} / ${formatBytes(memory.total_ram)}`,
+      this.history.get("ram"),
       memory.ram_usage,
     );
 
@@ -276,13 +285,20 @@ export class App {
       this.cards.disk.update(
         formatPercent(disk.usage),
         `${disk.mount_point.replace(/\\$/, "")} · ${t.free(formatBytes(disk.available_space))}`,
+        [],
         disk.usage,
       );
     }
 
-    const net = primaryInterface(networks);
+    const net = networks.at(0);
     if (net) {
-      this.cards.network.update(`↓ ${formatSpeed(net.download_speed)}`, `↑ ${formatSpeed(net.upload_speed)} · ${net.name}`);
+      this.cards.network.update(
+        `↓ ${formatSpeed(net.download_speed)}`,
+        `↑ ${formatSpeed(net.upload_speed)} · ${net.name}`,
+        this.history.get(`down:${net.name}`),
+      );
+    } else {
+      this.cards.network.update("–", t.noConnection, []);
     }
   }
 

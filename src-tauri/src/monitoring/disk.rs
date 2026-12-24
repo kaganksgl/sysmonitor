@@ -2,7 +2,7 @@ use serde::Serialize;
 use std::time::Instant;
 use sysinfo::Disks;
 
-use super::percent;
+use super::{per_second, percent};
 
 /// Bir diskin tek bir yenilemedeki ölçümü. Miktarlar bayt, hızlar bayt/saniye cinsindendir.
 #[derive(Debug, Clone, Serialize)]
@@ -63,13 +63,5 @@ impl DiskMonitor {
                 }
             })
             .collect()
-    }
-}
-
-fn per_second(bytes: u64, elapsed_secs: f64) -> f64 {
-    if elapsed_secs > 0.0 {
-        bytes as f64 / elapsed_secs
-    } else {
-        0.0
     }
 }

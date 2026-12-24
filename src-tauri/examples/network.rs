@@ -16,7 +16,7 @@ fn format_bytes(bytes: f64) -> String {
 }
 
 fn main() {
-    let mut monitor = NetworkMonitor::new().expect("ağ bilgisi alınamadı");
+    let mut monitor = NetworkMonitor::new();
 
     // Anlık hız iki ölçüm arasındaki farktan hesaplanır:
     // ilk ekrandan önce bir süre bekliyoruz.

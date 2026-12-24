@@ -36,11 +36,14 @@ export const tr: Texts = {
   interfaceTypes: {
     Wireless: "Kablosuz",
     Wired: "Kablolu",
+    Cellular: "Hücresel",
     Virtual: "Sanal",
-    Loopback: "Loopback",
     Bluetooth: "Bluetooth",
     Unknown: "Bilinmiyor",
   },
+  noConnection: "Bağlantı yok",
+
+  secondsAgo: (value) => (value === 0 ? "şimdi" : `${value} sn önce`),
 
   settings: "Ayarlar",
   done: "Bitti",

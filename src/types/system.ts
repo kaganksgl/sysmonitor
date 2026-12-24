@@ -49,14 +49,16 @@ export interface DiskStats {
 export type InterfaceType =
   | "Wireless"
   | "Wired"
+  | "Cellular"
   | "Virtual"
-  | "Loopback"
   | "Bluetooth"
   | "Unknown";
 
 export interface InterfaceStats {
   name: string;
   interface_type: InterfaceType;
+  /** İnternet trafiğinin geçtiği arayüz */
+  is_default: boolean;
   download_speed: number;
   upload_speed: number;
   total_received: number;
