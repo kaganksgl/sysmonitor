@@ -19,9 +19,12 @@ export interface Settings {
   /** Ölçümler arası süre, milisaniye */
   refreshInterval: number;
   /** Açıkken widget sürüklenemez */
-  positionLocked: boolean;  language: LanguageSetting;
+  positionLocked: boolean;
+  language: LanguageSetting;
   /** Ana sayfada gösterilen kartlar */
   cards: CardId[];
+  /** Yüksek kullanımda Windows bildirimi göster */
+  alerts: boolean;
 }
 
 /** Rust'ın denetleyip uyguladığı ayarlar ve gerçekte kullanılan dil */

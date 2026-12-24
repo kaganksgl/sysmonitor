@@ -48,13 +48,7 @@ export interface DiskStats {
   write_speed: number;
 }
 
-export type InterfaceType =
-  | "Wireless"
-  | "Wired"
-  | "Cellular"
-  | "Virtual"
-  | "Bluetooth"
-  | "Unknown";
+export type InterfaceType = "Wireless" | "Wired" | "Cellular" | "Virtual" | "Bluetooth" | "Unknown";
 
 export interface InterfaceStats {
   name: string;
@@ -103,7 +97,8 @@ export interface SystemStats {
   cpu_info: CpuInfo;
   cpu: CpuStats;
   memory: MemoryStats;
-  disks: DiskStats[];  networks: InterfaceStats[];
+  disks: DiskStats[];
+  networks: InterfaceStats[];
   /** GPU kartı kapalıyken ölçülmez ve boştur */
   gpus: GpuStats[];
   battery: BatteryStats | null;

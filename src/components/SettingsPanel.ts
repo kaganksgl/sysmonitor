@@ -33,7 +33,13 @@ export class SettingsPanel {
   private transparencyValue = h("span", { class: "setting-value" });
   private slider = h("input", {
     class: "slider",
-    attrs: { type: "range", min: "0", max: String(TRANSPARENCY_MAX), step: "1", "aria-label": t.transparency },
+    attrs: {
+      type: "range",
+      min: "0",
+      max: String(TRANSPARENCY_MAX),
+      step: "1",
+      "aria-label": t.transparency,
+    },
   });
   private blur = new RadioGroup<BlurLevel>(
     t.blur,
@@ -50,7 +56,8 @@ export class SettingsPanel {
       button.setAttribute("aria-label", label);
       button.style.setProperty("--swatch", THEMES[value]);
     },
-  );  private cards = new CheckGroup<CardId>(
+  );
+  private cards = new CheckGroup<CardId>(
     t.cards,
     CARD_IDS.map((value) => ({ value, label: t.cardNames[value] })),
     (cards) => this.change({ cards }),
@@ -66,6 +73,7 @@ export class SettingsPanel {
     (language) => this.change({ language }),
   );
   private lock = new Toggle(t.lockPosition, (positionLocked) => this.change({ positionLocked }));
+  private alerts = new Toggle(t.alerts, (alerts) => this.change({ alerts }), t.alertsHint);
   private autostart: Toggle;
 
   constructor(
@@ -87,12 +95,14 @@ export class SettingsPanel {
         ]),
         this.slider,
       ]),
-      setting(t.blur, this.blur.el),      setting(t.theme, this.theme.el),
+      setting(t.blur, this.blur.el),
+      setting(t.theme, this.theme.el),
       setting(t.cards, this.cards.el),
       setting(t.refreshRate, this.interval.el),
       setting(t.language, this.language.el),
       this.lock.el,
       this.autostart.el,
+      this.alerts.el,
     ]);
 
     this.el = h("div", { class: "settings", attrs: { role: "dialog", "aria-label": t.settings } }, [
@@ -144,11 +154,13 @@ export class SettingsPanel {
     const { settings: s } = this;
     this.slider.value = String(s.transparency);
     setText(this.transparencyValue, formatPercent(s.transparency));
-    this.blur.set(s.blur);    this.theme.set(s.theme);
+    this.blur.set(s.blur);
+    this.theme.set(s.theme);
     this.cards.set(s.cards);
     this.interval.set(s.refreshInterval);
     this.language.set(s.language);
     this.lock.set(s.positionLocked);
+    this.alerts.set(s.alerts);
   }
 }
 

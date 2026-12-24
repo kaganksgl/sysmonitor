@@ -52,6 +52,13 @@ export class DiskMonitor {
   }
 
   update({ disks }: SystemStats, history: History): void {
-    syncList(this.el, this.panels, disks, (d) => d.mount_point, () => new DiskPanel(), history);
+    syncList(
+      this.el,
+      this.panels,
+      disks,
+      (d) => d.mount_point,
+      () => new DiskPanel(),
+      history,
+    );
   }
 }

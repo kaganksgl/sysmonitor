@@ -28,7 +28,11 @@ export class RadioGroup<T extends string | number> {
       button.addEventListener("keydown", (e) => this.onKeyDown(e, index));
       return button;
     });
-    this.el = h("div", { class: classes.group, attrs: { role: "radiogroup", "aria-label": label } }, this.buttons);
+    this.el = h(
+      "div",
+      { class: classes.group, attrs: { role: "radiogroup", "aria-label": label } },
+      this.buttons,
+    );
     this.el.style.setProperty("--count", String(options.length));
   }
 
@@ -98,11 +102,14 @@ export class Toggle {
   readonly el: HTMLLabelElement;
   private input: HTMLInputElement;
 
-  constructor(label: string, onChange: (checked: boolean) => void) {
+  constructor(label: string, onChange: (checked: boolean) => void, hint = "") {
     this.input = h("input", { class: "switch", attrs: { type: "checkbox", role: "switch" } });
     this.input.addEventListener("change", () => onChange(this.input.checked));
     this.el = h("label", { class: "setting setting-line setting-toggle" }, [
-      h("span", { class: "setting-label", text: label }),
+      h("span", {}, [
+        h("span", { class: "setting-label", text: label }),
+        ...(hint ? [h("span", { class: "setting-hint", text: hint })] : []),
+      ]),
       this.input,
     ]);
   }

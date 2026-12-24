@@ -44,6 +44,7 @@ function extract({ cpu, memory, disks, networks, gpus }: SystemStats): Map<strin
   for (const n of networks) {
     values.set(`down:${n.name}`, n.download_speed);
     values.set(`up:${n.name}`, n.upload_speed);
-  }  gpus.forEach((gpu, i) => values.set(`gpu:${i}`, gpu.usage));
+  }
+  gpus.forEach((gpu, i) => values.set(`gpu:${i}`, gpu.usage));
   return values;
 }

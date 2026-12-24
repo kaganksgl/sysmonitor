@@ -50,6 +50,13 @@ export class GpuMonitor {
     this.empty.hidden = gpus.length > 0;
     // Aynı model iki kart olabilir; bu yüzden ad değil sıra numarası kullanılır
     const items = gpus.map((gpu, index) => ({ ...gpu, index }));
-    syncList(this.list, this.panels, items, (g) => String(g.index), () => new GpuPanel(), history);
+    syncList(
+      this.list,
+      this.panels,
+      items,
+      (g) => String(g.index),
+      () => new GpuPanel(),
+      history,
+    );
   }
 }

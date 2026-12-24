@@ -38,7 +38,16 @@ const cardNames: Record<CardId, string> = {
 };
 
 export const en = {
-  nav: { label: "Pages", overview: "All", cpu: "CPU", memory: "RAM", disk: "Disk", network: "Net", gpu: "GPU", battery: "Power" },
+  nav: {
+    label: "Pages",
+    overview: "All",
+    cpu: "CPU",
+    memory: "RAM",
+    disk: "Disk",
+    network: "Net",
+    gpu: "GPU",
+    battery: "Power",
+  },
   drag: "Drag to move",
   cardHint: (name: string) => `${name} details`,
   monitorError: "System data can't be read. Trying again…",
@@ -69,7 +78,8 @@ export const en = {
   write: "Write",
 
   download: "Download",
-  upload: "Upload",  dedicatedMemory: "Dedicated memory",
+  upload: "Upload",
+  dedicatedMemory: "Dedicated memory",
   sharedMemory: "Shared memory",
   noGpu: "No graphics card found",
 
@@ -93,7 +103,8 @@ export const en = {
   done: "Done",
   transparency: "Transparency",
   blur: "Blur",
-  blurLevels,  theme: "Colour theme",
+  blurLevels,
+  theme: "Colour theme",
   cards: "Cards",
   cardNames,
   themes,
@@ -102,6 +113,8 @@ export const en = {
   language: "Language",
   languages,
   lockPosition: "Lock position",
+  alerts: "High usage alerts",
+  alertsHint: "Notifies you when CPU stays above 85%, RAM above 90% or the system drive above 95%.",
   autostart: "Start with Windows",
   quit: "Quit widget",
 };

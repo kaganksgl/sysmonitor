@@ -1,7 +1,16 @@
 import type { Texts } from "./en";
 
 export const tr: Texts = {
-  nav: { label: "Sayfalar", overview: "Genel", cpu: "CPU", memory: "RAM", disk: "Disk", network: "Ağ", gpu: "GPU", battery: "Pil" },
+  nav: {
+    label: "Sayfalar",
+    overview: "Genel",
+    cpu: "CPU",
+    memory: "RAM",
+    disk: "Disk",
+    network: "Ağ",
+    gpu: "GPU",
+    battery: "Pil",
+  },
   drag: "Taşımak için sürükle",
   cardHint: (name) => `${name} ayrıntıları`,
   monitorError: "Sistem verileri okunamıyor. Yeniden deneniyor…",
@@ -32,7 +41,8 @@ export const tr: Texts = {
   write: "Yazma",
 
   download: "İndirme",
-  upload: "Yükleme",  dedicatedMemory: "Ayrılmış bellek",
+  upload: "Yükleme",
+  dedicatedMemory: "Ayrılmış bellek",
   sharedMemory: "Paylaşılan bellek",
   noGpu: "Ekran kartı bulunamadı",
 
@@ -63,7 +73,8 @@ export const tr: Texts = {
   done: "Bitti",
   transparency: "Saydamlık",
   blur: "Blur",
-  blurLevels: { off: "Kapalı", light: "Hafif", strong: "Yoğun" },  theme: "Renk teması",
+  blurLevels: { off: "Kapalı", light: "Hafif", strong: "Yoğun" },
+  theme: "Renk teması",
   cards: "Kartlar",
   cardNames: { cpu: "CPU", memory: "RAM", disk: "Disk", network: "Ağ", gpu: "GPU", battery: "Pil" },
   themes: {
@@ -83,6 +94,8 @@ export const tr: Texts = {
   language: "Dil",
   languages: { auto: "Otomatik", tr: "Türkçe", en: "English" },
   lockPosition: "Konumu kilitle",
+  alerts: "Yüksek kullanım uyarıları",
+  alertsHint: "CPU %85'in, RAM %90'ın, sistem sürücüsü %95'in üstünde kalınca bildirim gösterir.",
   autostart: "Windows ile başlat",
   quit: "Widget'ı kapat",
 };

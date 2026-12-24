@@ -32,7 +32,7 @@ What has to change before sysmonitor can be handed to other people. Each item is
 - [x] **B4. GPU** usage and memory.
 - [x] **B5. Battery and uptime.** Battery is only offered on computers that have one.
 - [x] **B6. Choose the cards** shown on the overview.
-- [ ] **B7. High-usage alerts** as Windows notifications (off by default).
+- [x] **B7. High-usage alerts** as Windows notifications (off by default).
 - [ ] **B8. About section** with version, project page and a link to new releases.
 
 ## C. Ship

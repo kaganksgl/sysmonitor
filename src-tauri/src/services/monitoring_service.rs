@@ -20,7 +20,7 @@ use crate::{
         power,
         process::ProcessMonitor,
     },
-    services::window_service,
+    services::{alert_service::Alerts, settings_service::SettingsStore, window_service},
 };
 
 /// Frontend'in dinlediği olayın adı.
@@ -122,26 +122,39 @@ impl MonitoringService {
 }
 
 /// Arka planda `RefreshInterval` aralıklarla ölçüm alıp `STATS_EVENT` olayıyla
-/// frontend'e gönderen iş parçacığını başlatır. Widget gizliyken ölçüm yapılmaz.
+/// frontend'e gönderen iş parçacığını başlatır. Widget gizliyken yalnızca
+/// bildirimler açıksa ölçüm yapılır.
 pub fn start(app: AppHandle) {
     thread::spawn(move || {
         let mut service = create_service(&app);
+        let mut alerts = Alerts::default();
         let wanted = app.state::<Wanted>();
+        let settings = app.state::<SettingsStore>();
+        let is_needed = || window_service::is_visible() || settings.settings().alerts;
         loop {
-            if !window_service::is_visible() {
-                wait_until_visible();
+            if !is_needed() {
+                while !is_needed() {
+                    thread::sleep(SLEEP_STEP);
+                }
                 // Gizli geçen süre hız hesabına karışmasın diye yeni bir başlangıç ölçümü alınır
                 service.snapshot(&wanted);
+                alerts = Alerts::default();
                 thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
             }
 
             let started = Instant::now();
             let stats = service.snapshot(&wanted);
-            if let Ok(mut slot) = app.state::<LatestStats>().0.lock() {
-                *slot = Some(stats.clone());
+            let current = settings.settings();
+            if current.alerts {
+                alerts.check(&app, &stats, current.language.locale());
             }
-            // Pencere henüz hazır değilse olay kaybolur; bir sonraki ölçümde tekrar gönderilir
-            let _ = app.emit(STATS_EVENT, &stats);
+            if window_service::is_visible() {
+                // Pencere henüz hazır değilse olay kaybolur; bir sonraki ölçümde tekrar gönderilir
+                let _ = app.emit(STATS_EVENT, &stats);
+            }
+            if let Ok(mut slot) = app.state::<LatestStats>().0.lock() {
+                *slot = Some(stats);
+            }
 
             wait_for_next_refresh(&app, started);
         }
@@ -159,12 +172,6 @@ fn create_service(app: &AppHandle) -> MonitoringService {
                 thread::sleep(RETRY_DELAY);
             }
         }
-    }
-}
-
-fn wait_until_visible() {
-    while !window_service::is_visible() {
-        thread::sleep(SLEEP_STEP);
     }
 }
 

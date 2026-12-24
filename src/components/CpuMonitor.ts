@@ -52,7 +52,13 @@ export class CpuMonitor {
         this.avgFreq.el,
       ]),
       this.processes.el,
-      h("div", { class: "panel" }, [this.brand.el, this.vendor.el, this.arch.el, this.coreCount.el, this.uptime.el]),
+      h("div", { class: "panel" }, [
+        this.brand.el,
+        this.vendor.el,
+        this.arch.el,
+        this.coreCount.el,
+        this.uptime.el,
+      ]),
       sectionTitle(t.cores),
       this.coreList,
     ]);
@@ -71,6 +77,12 @@ export class CpuMonitor {
     this.avgFreq.set(formatFrequency(cpu.average_frequency));
 
     this.processes.update(stats.processes?.by_cpu, (p) => formatPercent(p.cpu, 1));
-    syncList(this.coreList, this.coreRows, cpu.cores, (c) => String(c.index), (c) => new CoreRow(c));
+    syncList(
+      this.coreList,
+      this.coreRows,
+      cpu.cores,
+      (c) => String(c.index),
+      (c) => new CoreRow(c),
+    );
   }
 }

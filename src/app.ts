@@ -171,7 +171,11 @@ export class App {
         nav,
         h("span", { class: "grip drag-area", attrs: { title: t.drag } }),
       ])),
-      (this.main = h("main", { class: "pages" }, [...this.pages.values()].map((page) => page.el))),
+      (this.main = h(
+        "main",
+        { class: "pages" },
+        [...this.pages.values()].map((page) => page.el),
+      )),
       (this.bottombar = h("footer", { class: "bottombar drag-area" }, [
         this.footerInfo,
         this.settingsButton,
@@ -247,8 +251,12 @@ export class App {
     const page = this.pages.get(this.current);
     if (!page) return;
     const content =
-      this.topbar.offsetHeight + Math.min(page.el.scrollHeight, MAX_PAGE_HEIGHT) + this.bottombar.offsetHeight;
-    const height = this.settingsPanel.isOpen ? Math.max(content, this.settingsPanel.el.offsetHeight) : content;
+      this.topbar.offsetHeight +
+      Math.min(page.el.scrollHeight, MAX_PAGE_HEIGHT) +
+      this.bottombar.offsetHeight;
+    const height = this.settingsPanel.isOpen
+      ? Math.max(content, this.settingsPanel.el.offsetHeight)
+      : content;
     if (Math.abs(height - this.windowHeight) < 1) return;
     this.windowHeight = height;
     await fitWindowHeight(height);
@@ -296,5 +304,8 @@ export class App {
 
 /** "Intel(R) Core(TM) Ultra 7 255H" → "Intel Core Ultra 7 255H" */
 function shortCpuName(brand: string): string {
-  return brand.replace(/\((R|TM)\)/gi, "").replace(/\s+/g, " ").trim();
+  return brand
+    .replace(/\((R|TM)\)/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }

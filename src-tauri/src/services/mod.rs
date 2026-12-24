@@ -1,3 +1,4 @@
+pub mod alert_service;
 pub mod desktop_service;
 pub mod monitoring_service;
 pub mod settings_service;

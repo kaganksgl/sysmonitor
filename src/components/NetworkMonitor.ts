@@ -46,6 +46,13 @@ export class NetworkMonitor {
 
   update({ networks }: SystemStats, history: History): void {
     this.empty.hidden = networks.length > 0;
-    syncList(this.list, this.panels, networks, (n) => n.name, () => new InterfacePanel(), history);
+    syncList(
+      this.list,
+      this.panels,
+      networks,
+      (n) => n.name,
+      () => new InterfacePanel(),
+      history,
+    );
   }
 }

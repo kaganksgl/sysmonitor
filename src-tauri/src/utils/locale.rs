@@ -35,6 +35,11 @@ pub struct Texts {
     pub reset_position: &'static str,
     pub autostart: &'static str,
     pub quit: &'static str,
+    /// (yüzde)
+    pub cpu_alert: fn(&str) -> String,
+    pub memory_alert: fn(&str) -> String,
+    /// (sürücü, yüzde)
+    pub disk_alert: fn(&str, &str) -> String,
 }
 
 const TR: Texts = Texts {
@@ -42,6 +47,9 @@ const TR: Texts = Texts {
     reset_position: "Konumu sıfırla",
     autostart: "Windows ile başlat",
     quit: "Çıkış",
+    cpu_alert: |percent| format!("CPU kullanımı 30 saniyedir yüksek ({percent})."),
+    memory_alert: |percent| format!("RAM dolmak üzere ({percent})."),
+    disk_alert: |drive, percent| format!("{drive} sürücüsü dolmak üzere ({percent})."),
 };
 
 const EN: Texts = Texts {
@@ -49,6 +57,9 @@ const EN: Texts = Texts {
     reset_position: "Reset position",
     autostart: "Start with Windows",
     quit: "Quit",
+    cpu_alert: |percent| format!("CPU usage has been high for 30 seconds ({percent})."),
+    memory_alert: |percent| format!("Memory is almost full ({percent})."),
+    disk_alert: |drive, percent| format!("Drive {drive} is almost full ({percent})."),
 };
 
 impl Language {
@@ -65,6 +76,14 @@ impl Language {
 }
 
 impl Locale {
+    /// Türkçede yüzde işareti başa yazılır
+    pub fn percent(self, value: f64) -> String {
+        match self {
+            Self::Tr => format!("%{value:.0}"),
+            Self::En => format!("{value:.0}%"),
+        }
+    }
+
     pub fn texts(self) -> &'static Texts {
         match self {
             Self::Tr => &TR,

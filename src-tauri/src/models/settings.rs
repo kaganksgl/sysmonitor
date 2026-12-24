@@ -49,6 +49,8 @@ pub struct Settings {
     pub language: Language,
     /// Gösterilen kartlar; en az bir tane
     pub cards: Vec<Card>,
+    /// Yüksek kullanımda bildirim göster
+    pub alerts: bool,
 }
 
 impl Default for Settings {
@@ -61,6 +63,7 @@ impl Default for Settings {
             position_locked: false,
             language: Language::Auto,
             cards: vec![Card::Cpu, Card::Memory, Card::Disk, Card::Network],
+            alerts: false,
         }
     }
 }
@@ -91,6 +94,7 @@ impl Settings {
                 .unwrap_or(default.position_locked),
             language: read(&value["language"]).unwrap_or(default.language),
             cards: read_cards(&value["cards"]).unwrap_or(default.cards),
+            alerts: value["alerts"].as_bool().unwrap_or(default.alerts),
         }
     }
 }
@@ -124,6 +128,7 @@ mod tests {
             position_locked: true,
             language: Language::En,
             cards: vec![Card::Gpu],
+            alerts: true,
         };
         let json = serde_json::to_value(&settings).unwrap();
         assert_eq!(Settings::from_json(&json), settings);
